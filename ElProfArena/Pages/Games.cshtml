@@ -1,0 +1,179 @@
+﻿@page
+@model ElProfArena.Pages.GamesModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#110909">
+    <title>El Prof Arena — الألعاب</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@@500;600;700;800&family=IBM+Plex+Mono:wght@@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/games.css" />
+</head>
+<body>
+
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" /></symbol>
+        <symbol id="i-medal" viewBox="0 0 24 24"><path d="M7.5 2h3.2l1.6 6h-3.2zM16.5 2h-3.2l-1.6 6h3.2z" fill="currentColor" stroke="none" /><circle cx="12" cy="15" r="6.8" fill="currentColor" stroke="none" /><path d="m12 11.4 1.1 2.3 2.5.3-1.8 1.7.5 2.5-2.3-1.3-2.3 1.3.5-2.5-1.8-1.7 2.5-.3z" fill="#170d0d" stroke="none" /></symbol>
+        <symbol id="i-shielduser" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><circle cx="12" cy="10.5" r="2.2" /><path d="M8.2 16.2a4 4 0 0 1 7.6 0" /></symbol>
+        <symbol id="i-chev" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>
+        <symbol id="i-play" viewBox="0 0 24 24"><path d="M6.5 3.8v16.4a1 1 0 0 0 1.5.86l14-8.2a1 1 0 0 0 0-1.72L8 2.94a1 1 0 0 0-1.5.86z" /></symbol>
+        <symbol id="i-flip" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /></symbol>
+    </svg>
+
+    <main class="app" id="app">
+
+        <header class="status">
+            <div class="who">
+                <button class="avatar" data-msg="الملف الشخصي" aria-label="الملف الشخصي"><svg class="i"><use href="#i-shielduser" /></svg></button>
+                <div class="pinfo">
+                    <b id="pname">Player</b>
+                    <span class="rank"><svg class="i"><use href="#i-medal" /></svg>خارج أفضل 100</span>
+                </div>
+            </div>
+            <div class="coins">
+                <button class="plus" data-msg="شحن العملات" aria-label="شحن العملات"><svg class="i"><use href="#i-plus" /></svg></button>
+                <span class="coin-amt" id="coins">0</span>
+                <span class="coin">$</span>
+            </div>
+        </header>
+
+        <div class="stage">
+            <div class="scroll">
+                <div class="thead">
+                    <h1 class="ptitle">الألعاب</h1>
+                    <button class="chip" id="backBtn"><svg class="i"><use href="#i-chev" /></svg>رجوع</button>
+                </div>
+                <p class="sub">اضغط على أي لعبة عشان تعرف عنها أكتر</p>
+                <div class="grid" id="grid"></div>
+            </div>
+        </div>
+
+        <div class="toast" id="toast" role="status"></div>
+    </main>
+
+    <script>
+
+        function setAppHeight(){
+          document.documentElement.style.setProperty('--app-vh', window.innerHeight + 'px');
+        }
+        setAppHeight();
+        window.addEventListener('resize', setAppHeight);
+        window.addEventListener('orientationchange', function(){ setTimeout(setAppHeight, 150); });
+
+        /* =====================================================
+           الألعاب — بيانات تجريبية ثابتة دلوقتي (مفيش href لحد ما نبني لعبة حقيقية).
+           لاحقاً هتتبدّل بليستة جايّة من جدول GameDefinition في الداتا بيز.
+           ===================================================== */
+        const GAMES = [
+          { name: 'خمّن اللاعب',    img: '/img/games/guess-player.jpg', desc: 'لمّح وخمّن مين اللاعب في أقل محاولات.',       href: '' },
+          { name: 'تحدي الأندية',   img: '/img/games/clubs.jpg',        desc: 'اربط كل لاعب بناديه قبل ما الوقت يخلص.',      href: '' },
+          { name: 'الدوري المصري',  img: '/img/games/egypt-league.jpg', desc: 'اختبر معلوماتك عن الدوري في دقيقة واحدة.',    href: '' },
+          { name: 'ركلات الترجيح',  img: '/img/games/penalties.jpg',    desc: 'سدّد وتحدّى خصمك في ركلات حاسمة.',            href: '' },
+          { name: 'ماتش البروف',    img: '/img/games/el-prof.jpg',      desc: 'تحدي خاص مع البروف، فوزة واحدة تكفي.',        href: '' },
+          { name: 'كورة وأرقام',    img: '/img/games/numbers.jpg',      desc: 'خمّن الرقم الأقرب واكسب عملات إضافية.',       href: '' }
+        ];
+
+        const $ = s => document.querySelector(s);
+        const ico = id => `<svg class="i"><use href="#i-${id}"/></svg>`;
+        const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+        /* ---------- coins / name (من السيرفر فعلاً) ---------- */
+        const state = { name: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.DisplayName)), coins: @Model.Coins };
+        (function countTo(el, target, ms = 900) {
+          const t0 = performance.now();
+          (function tick(t) {
+            const p = Math.min((t - t0) / ms, 1);
+            el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))).toLocaleString('en-US');
+            if (p < 1) requestAnimationFrame(tick);
+          })(t0);
+        })($('#coins'), state.coins);
+        $('#pname').textContent = state.name;
+
+        /* ---------- toast ---------- */
+        let timer;
+        function toast(msg) {
+          const t = $('#toast');
+          t.textContent = msg; t.classList.add('show');
+          clearTimeout(timer); timer = setTimeout(() => t.classList.remove('show'), 1600);
+        }
+        document.querySelectorAll('[data-msg]').forEach(el => el.addEventListener('click', () => toast(el.dataset.msg)));
+
+        /* ---------- build the cards ---------- */
+        $('#grid').innerHTML = GAMES.map((g, i) => `
+          <div class="card" style="--i:${i}" role="button" tabindex="0" aria-pressed="false" aria-label="${esc(g.name)}" data-i="${i}">
+            <div class="inner">
+              <div class="face front">
+                <img src="${esc(g.img)}" alt="${esc(g.name)}" loading="lazy">
+                <span class="hint" aria-hidden="true">${ico('flip')}</span>
+                <div class="cap">${esc(g.name)}</div>
+              </div>
+              <div class="face back">
+                <h3>${esc(g.name)}</h3>
+                <p>${esc(g.desc)}</p>
+                <button class="play" data-play="${i}">${ico('play')}العب</button>
+              </div>
+            </div>
+          </div>`).join('');
+
+        /* missing image → themed placeholder instead of a broken icon */
+        document.querySelectorAll('.front img').forEach(img =>
+          img.addEventListener('error', () => img.closest('.front').classList.add('noimg')));
+
+        /* ---------- flip logic (one card open at a time) ---------- */
+        const cards = [...document.querySelectorAll('.card')];
+        function setFlip(card, on) {
+          card.classList.toggle('flipped', on);
+          card.setAttribute('aria-pressed', on);
+        }
+        function toggle(card) {
+          const on = !card.classList.contains('flipped');
+          cards.forEach(c => c !== card && setFlip(c, false));
+          setFlip(card, on);
+        }
+        cards.forEach(c => {
+          c.addEventListener('click', e => { if (!e.target.closest('.play')) toggle(c); });
+          c.addEventListener('keydown', e => {
+            if (e.target !== c) return;
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(c); }
+            if (e.key === 'Escape') setFlip(c, false);
+          });
+        });
+        document.addEventListener('click', e => { if (!e.target.closest('.card')) cards.forEach(c => setFlip(c, false)); });
+
+        /* ---------- play ---------- */
+        $('#grid').addEventListener('click', e => {
+          const b = e.target.closest('.play'); if (!b) return;
+          e.stopPropagation();
+          const g = GAMES[+b.dataset.play];
+          if (!g.href) { toast('قريباً: ' + g.name); return; }
+          leave(g.href, 1);
+        });
+
+        /* ---------- page transitions ---------- */
+        const app = $('#app');
+        const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+        const DX = 36;
+        function leave(url, dir) {
+          sessionStorage.setItem('elprof_nav', dir > 0 ? 'fwd' : 'back');
+          if (reduce.matches) { location.href = url; return; }
+          app.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${dir * DX}px)` }],
+                      { duration: 260, easing: 'cubic-bezier(.4,0,.8,.4)', fill: 'forwards' }).finished
+             .then(() => { location.href = url; });
+        }
+        $('#backBtn').addEventListener('click', () => leave('/', -1));
+
+        if (!reduce.matches) {
+          app.animate([{ opacity: 0, transform: `translateX(${-DX}px)` }, { opacity: 1, transform: 'none' }],
+                      { duration: 420, easing: 'cubic-bezier(.22,.8,.24,1)' });
+        }
+        sessionStorage.removeItem('elprof_nav');
+        addEventListener('pageshow', e => { if (e.persisted) app.getAnimations().forEach(a => a.cancel()); });
+    </script>
+</body>
+</html>

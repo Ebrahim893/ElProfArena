@@ -1,0 +1,346 @@
+﻿@page
+@model ElProfArena.Pages.IndexModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#050202">
+    <title>El Prof Arena</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@@500;600;700;800&family=IBM+Plex+Mono:wght@@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/index.css" />
+</head>
+<body>
+
+    <form id="af" style="display:none">@Html.AntiForgeryToken()</form>
+
+    <!-- icon sprite -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" /></symbol>
+        <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1" /><path d="M12 8v13" /><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" /><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5" /></symbol>
+        <symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z" /></symbol>
+        <symbol id="i-store" viewBox="0 0 24 24"><path d="M3 9.5 4.6 4h14.8L21 9.5" /><path d="M3 9.5a2.8 2.8 0 0 0 4.5 2.2 2.8 2.8 0 0 0 4.5 0 2.8 2.8 0 0 0 4.5 0A2.8 2.8 0 0 0 21 9.5" /><path d="M5 12.5V20h14v-7.5" /><path d="M10 20v-4.5h4V20" /></symbol>
+        <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></symbol>
+        <symbol id="i-bellring" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /><path d="M4 2C2.8 3.7 2 5.7 2 8M22 8c0-2.3-.8-4.3-2-6" /></symbol>
+        <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></symbol>
+        <symbol id="i-backpack" viewBox="0 0 24 24"><path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" /><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" /><path d="M8 21v-5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v5M8 10h4" /></symbol>
+        <symbol id="i-play" viewBox="0 0 24 24"><path d="M6.5 3.8v16.4a1 1 0 0 0 1.5.86l14-8.2a1 1 0 0 0 0-1.72L8 2.94a1 1 0 0 0-1.5.86z" /></symbol>
+        <symbol id="i-swords" viewBox="0 0 24 24"><path d="M14.5 17.5 3 6V3h3l11.5 11.5" /><path d="M13 19l6-6M16 16l4 4M19 21l2-2" /><path d="M14.5 6.5 18 3h3v3l-3.5 3.5" /><path d="m5 14 4 4M7 17l-3 3M3 19l2 2" /></symbol>
+        <symbol id="i-stadium" viewBox="0 0 24 24"><ellipse cx="12" cy="7.5" rx="9" ry="3.5" /><path d="M3 7.5v8.5c0 1.9 4 3.5 9 3.5s9-1.6 9-3.5V7.5" /><path d="M7.5 10v8.6M12 11v8.5M16.5 10v8.6" /></symbol>
+        <symbol id="i-chart" viewBox="0 0 24 24"><rect x="3" y="12" width="5" height="9" rx="1.2" fill="currentColor" stroke="none" /><rect x="9.5" y="3" width="5" height="18" rx="1.2" fill="currentColor" stroke="none" /><rect x="16" y="8" width="5" height="13" rx="1.2" fill="currentColor" stroke="none" /></symbol>
+        <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4" /></symbol>
+        <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16" /><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" /><path d="M18 2H6v7a6 6 0 0 0 12 0z" /></symbol>
+        <symbol id="i-medal" viewBox="0 0 24 24"><path d="M7.5 2h3.2l1.6 6h-3.2zM16.5 2h-3.2l-1.6 6h3.2z" fill="currentColor" stroke="none" /><circle cx="12" cy="15" r="6.8" fill="currentColor" stroke="none" /><path d="m12 11.4 1.1 2.3 2.5.3-1.8 1.7.5 2.5-2.3-1.3-2.3 1.3.5-2.5-1.8-1.7 2.5-.3z" fill="#170d0d" stroke="none" /></symbol>
+        <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 4.7 6.5 9H3v6h3.5l4.5 4.3z" fill="currentColor" /><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /></symbol>
+        <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13" fill="none" /><circle cx="6" cy="18" r="3" fill="currentColor" /><circle cx="18" cy="16" r="3" fill="currentColor" /></symbol>
+        <symbol id="i-vibrate" viewBox="0 0 24 24"><path d="m2 8 2 2-2 2 2 2-2 2M22 8l-2 2 2 2-2 2 2 2" /><rect x="8" y="5" width="8" height="14" rx="1.5" /></symbol>
+        <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20" /></symbol>
+        <symbol id="i-userpen" viewBox="0 0 24 24"><path d="M11.5 15H7a4 4 0 0 0-4 4v2" /><path d="M21.38 16.63a1 1 0 0 0-3-3l-4.01 4.01a2 2 0 0 0-.5.85l-.84 2.87a.5.5 0 0 0 .62.62l2.87-.84a2 2 0 0 0 .85-.5z" /><circle cx="10" cy="7" r="4" /></symbol>
+        <symbol id="i-headset" viewBox="0 0 24 24"><path d="M3 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5zm0 0a9 9 0 1 1 18 0m0 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2z" /><path d="M21 16v2a4 4 0 0 1-4 4h-5" /></symbol>
+        <symbol id="i-shieldcheck" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></symbol>
+        <symbol id="i-shielduser" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><circle cx="12" cy="10.5" r="2.2" /><path d="M8.2 16.2a4 4 0 0 1 7.6 0" /></symbol>
+        <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z" fill="currentColor" stroke="none" /></symbol>
+        <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></symbol>
+        <symbol id="i-chev" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>
+        <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13.5 2 4 13.5h7L10 22l10-12h-7z" fill="currentColor" stroke="none" /></symbol>
+        <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.5 4.5 5.5v6c0 4.7 3.2 8.2 7.5 10 4.3-1.8 7.5-5.3 7.5-10v-6z" fill="currentColor" stroke="none" /></symbol>
+        <symbol id="i-ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" /><path d="m12 8 3.6 2.6-1.4 4.2H9.8l-1.4-4.2z" fill="currentColor" /><path d="M12 8V3M15.6 10.6l4.7-1.5M14.2 14.8l2.9 4M9.8 14.8l-2.9 4M8.4 10.6 3.7 9.1" /></symbol>
+        <symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="9" r="6.5" fill="currentColor" stroke="none" /><path d="M8.5 14.5 7 22l5-3 5 3-1.5-7.5z" fill="currentColor" stroke="none" /><circle cx="12" cy="9" r="2.4" fill="#120a0a" stroke="none" /></symbol>
+        <symbol id="i-starc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor" stroke="none" /><path d="m12 6.5 1.7 3.5 3.8.5-2.8 2.7.7 3.8L12 15.2 8.6 17l.7-3.8-2.8-2.7 3.8-.5z" fill="#120a0a" stroke="none" /></symbol>
+        <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" fill="currentColor" /><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" fill="currentColor" /><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" /></symbol>
+        <symbol id="i-crown" viewBox="0 0 24 24"><path d="m3 8 4.6 4.2L12 5l4.4 7.2L21 8l-1.6 10H4.6z" fill="currentColor" stroke="none" /></symbol>
+    </svg>
+
+    <main class="app" data-tab="home">
+
+        <!-- Status card (shared by every page) -->
+        <header class="status">
+            <div class="who">
+                <button class="avatar" data-msg="الملف الشخصي" aria-label="الملف الشخصي"><svg class="i"><use href="#i-shielduser" /></svg></button>
+                <div class="pinfo">
+                    <b id="pname">Player</b>
+                    <span class="rank"><svg class="i"><use href="#i-medal" /></svg>خارج أفضل 100</span>
+                </div>
+            </div>
+            <div class="coins">
+                <button class="plus" data-msg="شحن العملات" aria-label="شحن العملات"><svg class="i"><use href="#i-plus" /></svg></button>
+                <span class="coin-amt" id="coins">0</span>
+                <span class="coin">$</span>
+            </div>
+        </header>
+
+        <div class="stage">
+
+            <!-- Rankings -->
+            <section class="page" id="p-ranks" aria-label="التصنيفات">
+                <div class="scroll">
+                    <div class="thead">
+                        <h2 class="ptitle">التصنيفات</h2>
+                        <span class="chip"><svg class="i"><use href="#i-trophy" /></svg>أفضل 20 لاعب</span>
+                    </div>
+                    <div class="tabs" id="rtabs">
+                        <button data-r="week" class="on">الأسبوع</button>
+                        <button data-r="month">الشهر</button>
+                        <button data-r="all">الكل</button>
+                    </div>
+                    <div class="podium" id="podium"></div>
+                    <div id="rlist"></div>
+                </div>
+            </section>
+
+            <!-- Home -->
+            <section class="page is-active home" id="p-home" aria-label="الرئيسية">
+                <div class="hero">
+                    <div class="glow" aria-hidden="true"></div>
+                    <div class="side l">
+                        <button class="sq" data-msg="الحقيبة" aria-label="الحقيبة"><svg class="i"><use href="#i-backpack" /></svg></button>
+                        <button class="sq" data-msg="الأصدقاء" aria-label="الأصدقاء"><svg class="i"><use href="#i-users" /></svg></button>
+                        <button class="sq" data-msg="الإشعارات" aria-label="الإشعارات"><svg class="i"><use href="#i-bell" /></svg><span class="dot"></span></button>
+                    </div>
+                    <div class="side r">
+                        <button class="sq hot" data-msg="الهدايا" aria-label="الهدايا"><svg class="i"><use href="#i-gift" /></svg><span class="badge">+30</span></button>
+                        <button class="sq" data-msg="التحديات" aria-label="التحديات"><svg class="i amber"><use href="#i-flame" /></svg></button>
+                        <button class="sq" data-msg="المتجر" aria-label="المتجر"><svg class="i"><use href="#i-store" /></svg></button>
+                    </div>
+                    <img class="logo" id="logoImg" alt="El Prof Arena" src="/img/logo.png" onerror="this.hidden=true">
+                    <div class="season"><svg class="i"><use href="#i-stadium" /></svg>الموسم الأول<s></s>الساحة الغربية</div>
+                </div>
+                <div class="actions">
+                    <button class="cta play" id="playBtn">
+                        <span class="tx"><b>العب الآن</b><span>مواجهة سريعة</span></span>
+                        <span class="ib"><svg class="i"><use href="#i-play" /></svg></span>
+                    </button>
+                    <button class="cta vs" id="vsBtn">
+                        <span class="tx"><b>ماتش البروف</b><span>تحدي خاص</span></span>
+                        <span class="ib"><svg class="i"><use href="#i-swords" /></svg></span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Settings -->
+            <section class="page" id="p-settings" aria-label="الإعدادات">
+                <div class="scroll">
+                    <div class="thead"><h2 class="ptitle">الإعدادات</h2></div>
+                    <div class="set">
+                        <div class="item"><span class="e"><svg class="i"><use href="#i-volume" /></svg></span><span class="t">المؤثرات الصوتية</span><span class="sw on" data-k="sfx" role="switch" aria-checked="true" tabindex="0"></span></div>
+                        <div class="item"><span class="e"><svg class="i"><use href="#i-music" /></svg></span><span class="t">الموسيقى</span><span class="sw on" data-k="music" role="switch" aria-checked="true" tabindex="0"></span></div>
+                        <div class="item"><span class="e"><svg class="i"><use href="#i-vibrate" /></svg></span><span class="t">الاهتزاز</span><span class="sw" data-k="vib" role="switch" aria-checked="false" tabindex="0"></span></div>
+                        <div class="item"><span class="e"><svg class="i"><use href="#i-bellring" /></svg></span><span class="t">الإشعارات</span><span class="sw on" data-k="notif" role="switch" aria-checked="true" tabindex="0"></span></div>
+                    </div>
+                    <div class="set">
+                        <button class="item" data-msg="اللغة"><span class="e"><svg class="i"><use href="#i-globe" /></svg></span><span class="t">اللغة</span><em>العربية</em></button>
+                        <button class="item" data-msg="الملف الشخصي"><span class="e"><svg class="i"><use href="#i-userpen" /></svg></span><span class="t">تعديل الملف الشخصي</span><svg class="i chev"><use href="#i-chev" /></svg></button>
+                        <button class="item" data-msg="تواصل معنا"><span class="e"><svg class="i"><use href="#i-headset" /></svg></span><span class="t">تواصل معنا</span><svg class="i chev"><use href="#i-chev" /></svg></button>
+                        <button class="item" data-msg="سياسة الخصوصية"><span class="e"><svg class="i"><use href="#i-shieldcheck" /></svg></span><span class="t">سياسة الخصوصية</span><svg class="i chev"><use href="#i-chev" /></svg></button>
+                        <button class="item" data-msg="قيّم اللعبة"><span class="e"><svg class="i"><use href="#i-star" /></svg></span><span class="t">قيّم اللعبة</span><svg class="i chev"><use href="#i-chev" /></svg></button>
+                    </div>
+                    <button class="logout" id="logoutBtn">تسجيل الخروج<svg class="i"><use href="#i-logout" /></svg></button>
+                    <p class="ver">El Prof Arena v1.0.0</p>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- Bottom nav -->
+        <nav class="nav" id="nav" aria-label="التنقل">
+            <i class="ind" aria-hidden="true"></i>
+            <button data-tab="ranks"><svg class="i"><use href="#i-chart" /></svg>التصنيفات</button>
+            <button data-tab="home" class="on" aria-current="page"><svg class="i"><use href="#i-stadium" /></svg>الرئيسية</button>
+            <button data-tab="settings"><svg class="i"><use href="#i-sliders" /></svg>الإعدادات</button>
+        </nav>
+
+        <div class="toast" id="toast" role="status"></div>
+    </main>
+    <script>
+
+        function setAppHeight(){
+          document.documentElement.style.setProperty('--app-vh', window.innerHeight + 'px');
+        }
+        setAppHeight();
+        window.addEventListener('resize', setAppHeight);
+        window.addEventListener('orientationchange', function(){ setTimeout(setAppHeight, 150); });
+
+        const $  = s => document.querySelector(s);
+        const $$ = s => [...document.querySelectorAll(s)];
+
+        const SERVER_STATE = { name: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.DisplayName)), coins: @Model.Coins };
+        const state = { name: SERVER_STATE.name, coins: SERVER_STATE.coins };
+
+        /* ---------- coins / name ---------- */
+        function countTo(el, target, ms = 900) {
+          const t0 = performance.now();
+          (function tick(t) {
+            const p = Math.min((t - t0) / ms, 1);
+            el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))).toLocaleString('en-US');
+            if (p < 1) requestAnimationFrame(tick);
+          })(t0);
+        }
+        countTo($('#coins'), state.coins);
+        $('#pname').textContent = state.name;
+
+        /* ---------- toast ---------- */
+        let timer;
+        function toast(msg) {
+          const t = $('#toast');
+          t.textContent = msg; t.classList.add('show');
+          clearTimeout(timer); timer = setTimeout(() => t.classList.remove('show'), 1600);
+        }
+        $$('[data-msg]').forEach(el => el.addEventListener('click', () => toast(el.dataset.msg)));
+        $('#playBtn').addEventListener('click', () => leave('/Games', 1));
+        $('#vsBtn').addEventListener('click', () => { toast('ماتش مع البروف!'); });
+
+        /* ---------- logout ---------- */
+        $('#logoutBtn').addEventListener('click', async () => {
+          const token = document.querySelector('#af input[name="__RequestVerificationToken"]').value;
+          try {
+            const res = await fetch('/?handler=Logout', {
+              method: 'POST',
+              headers: { 'RequestVerificationToken': token }
+            });
+            const data = await res.json().catch(() => ({}));
+            location.href = data.redirectUrl || '/Account/Login';
+          } catch (err) {
+            toast('حصلت مشكلة، جرّب تاني');
+          }
+        });
+
+        /* ---------- leaving to another page / coming back ---------- */
+        const DX = 36;
+        function leave(url, dir) {
+          sessionStorage.setItem('elprof_nav', 'fwd');
+          if (matchMedia('(prefers-reduced-motion: reduce)').matches) { location.href = url; return; }
+          $('.app').animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${dir * DX}px)` }],
+                            { duration: 260, easing: 'cubic-bezier(.4,0,.8,.4)', fill: 'forwards' }).finished
+                   .then(() => { location.href = url; });
+        }
+        if (sessionStorage.getItem('elprof_nav') === 'back' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          $('.app').animate([{ opacity: 0, transform: `translateX(${DX}px)` }, { opacity: 1, transform: 'none' }],
+                            { duration: 420, easing: 'cubic-bezier(.22,.8,.24,1)' });
+        }
+        sessionStorage.removeItem('elprof_nav');
+        addEventListener('pageshow', e => { if (e.persisted) $('.app').getAnimations().forEach(a => a.cancel()); });
+
+        /* ---------- rankings (بيانات تجريبية لحد ما نبني نظام الترتيب الحقيقي) ---------- */
+        const ico = id => `<svg class="i"><use href="#i-${id}"/></svg>`;
+        const fmt = v => v.toLocaleString('en-US');
+        const PLAYERS = [
+          ['كابتن حمادة', 51987, 38], ['أبو تريكة 10', 44551, 33], ['ملك الكورة', 40480, 29],
+          ['زيزو الأسطورة', 31238, 10], ['بيبو الجن', 30127, 46], ['الدحيح', 24947, 41],
+          ['سيد الشاشة', 20892, 16], ['فهد الملعب', 19486, 40], ['مودي الأهلاوي', 16203, 17],
+          ['عم صلاح', 14301, 49], ['ياسمين اللاعبة', 11887, 47], ['نجم الزمالك', 10401, 10],
+          ['حودة الصاروخ', 8920, 23], ['ميدو القناص', 7640, 31], ['الكوتش عمر', 6510, 12],
+          ['شيكابالا', 5630, 44], ['تامر الذهبي', 4810, 19], ['بطل الحارة', 4120, 27],
+          ['رامي الهداف', 3540, 35], ['سمسم الذكي', 3010, 21]
+        ];
+        const ROW_ICONS = ['zap','shield','ball','award','starc','flame','medal'];
+
+        function board(k, mult) {
+          let x = k * 7919 + 13; const r = () => (x = (x * 16807) % 2147483647) / 2147483647;
+          return PLAYERS.map(([name, pts, lvl]) => ({ name, lvl, pts: mult === 1 ? pts : Math.round(pts * mult * (0.88 + r() * .24)) }))
+                        .sort((a, b) => b.pts - a.pts);
+        }
+        const row = (p, n, icon, i) =>
+          `<div class="row ${p.me ? 'me' : ''}" style="--i:${i}"><span class="n">${n}</span><span class="ic">${ico(icon)}</span>` +
+          `<span class="nm">${p.name}<small>المستوى ${p.lvl}</small></span><span class="pt"><span class="coin">$</span>${fmt(p.pts)}</span></div>`;
+        const pod = (p, cls, n, icon, crown) =>
+          `<div class="pod ${cls}"><div class="av">${crown ? `<span class="crown">${ico('crown')}</span>` : ''}${ico(icon)}</div>` +
+          `<b>${p.name}</b><div class="sc">${fmt(p.pts)}</div><div class="step">${n}</div></div>`;
+
+        function renderRanks(tab = 'week') {
+          const list = board({ week: 1, month: 2, all: 3 }[tab], { week: 1, month: 3.4, all: 9.2 }[tab]);
+          const [a, b, c] = list;
+          $('#podium').innerHTML = pod(b, 'p2', 2, 'medal') + pod(a, 'p1', 1, 'flame', true) + pod(c, 'p3', 3, 'rocket');
+          const rows = list.slice(3).map((p, i) => row(p, i + 4, ROW_ICONS[i % ROW_ICONS.length], i));
+          const me = { name: state.name + ' (أنت)', lvl: 7, pts: Math.round(list[19].pts * .6), me: true };
+          rows.push(row(me, '+100', 'shielduser', rows.length));
+          $('#rlist').innerHTML = rows.join('');
+        }
+        $('#rtabs').addEventListener('click', e => {
+          const b = e.target.closest('button'); if (!b) return;
+          $$('#rtabs button').forEach(x => x.classList.toggle('on', x === b));
+          renderRanks(b.dataset.r);
+        });
+        renderRanks();
+
+        /* ---------- switches ---------- */
+        $$('.sw').forEach(sw => {
+          const t = () => { sw.classList.toggle('on'); sw.setAttribute('aria-checked', sw.classList.contains('on')); };
+          sw.addEventListener('click', t);
+          sw.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); t(); } });
+        });
+
+        /* ---------- page navigation + slide animation ---------- */
+        const ORDER = ['ranks', 'home', 'settings'];
+        const EASE  = 'cubic-bezier(.22,.8,.24,1)';
+        const app   = $('.app'), nav = $('#nav');
+        const pages = Object.fromEntries(ORDER.map(k => [k, $('#p-' + k)]));
+        const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+        let cur = 'home', token = 0;
+
+        function go(tab) {
+          if (tab === cur) return;
+          const t = ++token;
+          const from = pages[cur], to = pages[tab];
+          const dir = Math.sign(ORDER.indexOf(tab) - ORDER.indexOf(cur));
+
+          Object.values(pages).forEach(p => {
+            p.getAnimations().forEach(a => a.cancel());
+            p.classList.remove('leaving');
+            if (p !== from) p.classList.remove('is-active');
+          });
+          from.classList.add('leaving');
+          to.classList.add('is-active');
+          to.querySelectorAll('.scroll').forEach(s => s.scrollTop = 0);
+          if (tab === 'ranks') renderRanks($('#rtabs .on').dataset.r);
+
+          cur = tab;
+          app.dataset.tab = tab;
+          nav.style.setProperty('--i', ORDER.indexOf(tab));
+          $$('#nav button').forEach(b => {
+            const on = b.dataset.tab === tab;
+            b.classList.toggle('on', on);
+            on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
+          });
+
+          const dx  = reduce.matches ? 0 : Math.min(innerWidth, 430) * .3;
+          const dur = reduce.matches ? 160 : 440;
+          const opt = { duration: dur, easing: EASE, fill: 'both' };
+
+          const inn = to.animate([
+            { transform: `translateX(${-dir * dx}px)`, opacity: 0 },
+            { transform: 'translateX(0)', opacity: 1 }
+          ], opt);
+          const out = from.animate([
+            { transform: 'translateX(0)', opacity: 1 },
+            { transform: `translateX(${dir * dx}px)`, opacity: 0 }
+          ], { ...opt, duration: dur * .8 });
+
+          inn.finished.then(() => { if (t === token) inn.cancel(); }).catch(() => {});
+          out.finished.then(() => {
+            if (t !== token) return;
+            out.cancel();
+            from.classList.remove('is-active', 'leaving');
+          }).catch(() => {});
+        }
+        $$('#nav button').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
+
+        /* optional: swipe between pages */
+        let sx = null, sy = null;
+        app.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+        app.addEventListener('touchend', e => {
+          if (sx === null) return;
+          const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+          sx = sy = null;
+          if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+          const i = ORDER.indexOf(cur) + (dx > 0 ? 1 : -1);
+          if (i >= 0 && i < ORDER.length) go(ORDER[i]);
+        }, { passive: true });
+
+    </script>
+</body>
+</html>
