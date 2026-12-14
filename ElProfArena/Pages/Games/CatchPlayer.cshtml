@@ -116,6 +116,14 @@
                     </div>
                 </div>
             </div>
+            <div class="modal-overlay" id="matchResultOverlay">
+                <div class="modal-box result-box">
+                    <h3>النتيجة النهائية</h3>
+                    <div class="result-score" id="resultScore"></div>
+                    <div class="result-rounds" id="resultRounds"></div>
+                    <button class="modal-btn confirm" id="resultBackBtn" style="width:100%;margin-top:14px">رجوع للألعاب</button>
+                </div>
+            </div>
         </main>
 
         <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@@8.0.0/dist/browser/signalr.min.js"></script>
@@ -315,12 +323,27 @@
               app.classList.add('done');
             });
 
-            conn.on('MatchResult', data => {
+                        conn.on('MatchResult', data => {
               const myWins = data.player1Id === ME_ID ? data.player1Wins : data.player2Wins;
               const oppWins = data.player1Id === ME_ID ? data.player2Wins : data.player1Wins;
-              toast(`النتيجة النهائية: ${myWins} - ${oppWins}`);
-              setTimeout(() => leave('/Games', -1), 2200);
+              $('#resultScore').textContent = `${myWins} - ${oppWins}`;
+
+              $('#resultRounds').innerHTML = data.rounds.map(r => {
+                let who, cls;
+                if (r.winnerUserId === ME_ID) { who = 'جاوبت صح'; cls = 'me-won'; }
+                else if (r.winnerUserId === OPP_ID) { who = 'الخصم جاوب صح'; cls = 'opp-won'; }
+                else { who = 'محدش عرف'; cls = ''; }
+                return `<div class="result-row ${cls}">
+                    <span class="rnum">${r.roundNumber}</span>
+                    <span class="ph">${r.playerImg ? `<img src="${esc(r.playerImg)}" alt="" referrerpolicy="no-referrer">` : ''}</span>
+                    <span class="info"><b>${esc(r.playerName)}</b><span>${who}</span></span>
+                  </div>`;
+              }).join('');
+
+              $('#matchResultOverlay').classList.add('show');
             });
+
+            $('#resultBackBtn').addEventListener('click', () => leave('/Games', -1));
 
             conn.on('ErrorMsg', msg => toast(msg));
 
@@ -357,7 +380,8 @@
               app.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${dir * DX}px)` }],
                           { duration: 260, easing: 'cubic-bezier(.4,0,.8,.4)', fill: 'forwards' }).finished.then(() => { location.href = url; });
             }
-                        function askExitConfirm() {
+             
+            function askExitConfirm() {
               return new Promise(resolve => {
                 const overlay = $('#exitOverlay');
                 overlay.classList.add('show');

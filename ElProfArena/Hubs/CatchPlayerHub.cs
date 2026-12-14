@@ -230,6 +230,7 @@ namespace ElProfArena.Hubs
         {
             var match = await db.Matches.FindAsync(matchId);
             if (match == null) return;
+            if (match.Status == MatchStatus.Finished) return;
 
             var lastRound = await db.CatchMatchRounds
                 .Where(r => r.MatchId == matchId)
@@ -366,6 +367,8 @@ namespace ElProfArena.Hubs
         {
             var rounds = await db.CatchMatchRounds
                 .Where(r => r.MatchId == matchId && r.EndedAtUtc != null)
+                .Include(r => r.CatchPlayer)
+                .OrderBy(r => r.RoundNumber)
                 .ToListAsync();
 
             int p1Wins = rounds.Count(r => r.WinnerUserId == match.Player1Id);
@@ -374,12 +377,51 @@ namespace ElProfArena.Hubs
             if (match.AbandonedByUserId == match.Player1Id) p1Wins = 0;
             if (match.AbandonedByUserId == match.Player2Id) p2Wins = 0;
 
+            string? winnerUserId = p1Wins > p2Wins ? match.Player1Id : (p2Wins > p1Wins ? match.Player2Id : null);
+
+            match.Status = MatchStatus.Finished;
+            match.WinnerUserId = winnerUserId;
+            match.FinishedAtUtc = DateTime.UtcNow;
+            await db.SaveChangesAsync();
+
+            const int WinnerCoinsReward = 50;
+            if (winnerUserId != null)
+            {
+                var winnerUser = await db.Users.FindAsync(winnerUserId);
+                if (winnerUser != null)
+                {
+                    winnerUser.Coins += WinnerCoinsReward;
+
+                    db.CoinTransactions.Add(new CoinTransaction
+                    {
+                        UserId = winnerUserId,
+                        Amount = WinnerCoinsReward,
+                        CreatedAtUtc = DateTime.UtcNow,
+                        Reason = "CatchPlayerWin"
+                    });
+
+                    await db.SaveChangesAsync();
+                }
+            }
+
+            var roundsPayload = rounds.Select(r => new
+            {
+                roundNumber = r.RoundNumber,
+                playerName = r.CatchPlayer?.Name ?? "",
+                playerImg = r.CatchPlayer?.ImageUrl ?? "",
+                winnerUserId = r.WinnerUserId,
+                reason = r.EndReason.ToString()
+            }).ToList();
+
             await hubContext.Clients.Group(GroupName(matchId)).SendAsync("MatchResult", new
             {
                 player1Id = match.Player1Id,
                 player2Id = match.Player2Id,
                 player1Wins = p1Wins,
-                player2Wins = p2Wins
+                player2Wins = p2Wins,
+                winnerUserId,
+                coinsAwarded = winnerUserId != null ? WinnerCoinsReward : 0,
+                rounds = roundsPayload
             });
         }
     }

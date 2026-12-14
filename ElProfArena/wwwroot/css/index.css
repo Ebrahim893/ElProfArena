@@ -1,4 +1,7 @@
-﻿:root {
+﻿@view-transition {
+    navigation: auto;
+}
+:root {
     --crimson: #c10e2b;
     --crimson-d: #8f0a1d;
     --amber: #ffac00;

@@ -59,6 +59,7 @@
     </main>
 
     <script>
+        const supportsViewTransitions = 'startViewTransition' in document;
 
         function setAppHeight(){
           document.documentElement.style.setProperty('--app-vh', window.innerHeight + 'px');
@@ -161,13 +162,15 @@
         const app = $('#app');
         const reduce = matchMedia('(prefers-reduced-motion: reduce)');
         const DX = 36;
-        function leave(url, dir) {
+
+                function leave(url, dir) {
           sessionStorage.setItem('elprof_nav', dir > 0 ? 'fwd' : 'back');
-          if (reduce.matches) { location.href = url; return; }
+          if (reduce.matches || supportsViewTransitions) { location.href = url; return; }
           app.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${dir * DX}px)` }],
                       { duration: 260, easing: 'cubic-bezier(.4,0,.8,.4)', fill: 'forwards' }).finished
              .then(() => { location.href = url; });
         }
+
         $('#backBtn').addEventListener('click', () => leave('/', -1));
 
         if (!reduce.matches) {

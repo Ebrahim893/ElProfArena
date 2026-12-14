@@ -157,7 +157,7 @@
         <div class="toast" id="toast" role="status"></div>
     </main>
     <script>
-
+        const supportsViewTransitions = 'startViewTransition' in document;
         function setAppHeight(){
           document.documentElement.style.setProperty('--app-vh', window.innerHeight + 'px');
         }
@@ -211,13 +211,15 @@
 
         /* ---------- leaving to another page / coming back ---------- */
         const DX = 36;
-        function leave(url, dir) {
+
+                function leave(url, dir) {
           sessionStorage.setItem('elprof_nav', 'fwd');
-          if (matchMedia('(prefers-reduced-motion: reduce)').matches) { location.href = url; return; }
+          if (matchMedia('(prefers-reduced-motion: reduce)').matches || supportsViewTransitions) { location.href = url; return; }
           $('.app').animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${dir * DX}px)` }],
                             { duration: 260, easing: 'cubic-bezier(.4,0,.8,.4)', fill: 'forwards' }).finished
                    .then(() => { location.href = url; });
         }
+
         if (sessionStorage.getItem('elprof_nav') === 'back' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
           $('.app').animate([{ opacity: 0, transform: `translateX(${DX}px)` }, { opacity: 1, transform: 'none' }],
                             { duration: 420, easing: 'cubic-bezier(.22,.8,.24,1)' });

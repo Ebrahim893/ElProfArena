@@ -16,6 +16,7 @@ namespace ElProfArena.Data
         public DbSet<ElProfArena.Models.CatchThePlayer.CatchPlayerTransfer> CatchPlayerTransfers { get; set; } = null!;
         public DbSet<ElProfArena.Models.CatchThePlayer.CatchMatchRound> CatchMatchRounds { get; set; } = null!;
         public DbSet<ElProfArena.Models.CatchThePlayer.CatchMatchGuess> CatchMatchGuesses { get; set; } = null!;
+        public DbSet<CoinTransaction> CoinTransactions { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -88,6 +89,10 @@ namespace ElProfArena.Data
                  .OnDelete(DeleteBehavior.Restrict);
 
                 b.HasIndex(g => g.CatchMatchRoundId);
+            });
+            builder.Entity<CoinTransaction>(b =>
+            {
+                b.HasIndex(c => new { c.UserId, c.CreatedAtUtc });
             });
         }
     }

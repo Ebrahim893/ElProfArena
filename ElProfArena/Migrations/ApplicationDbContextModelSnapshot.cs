@@ -246,6 +246,35 @@ namespace ElProfArena.Migrations
                     b.ToTable("CatchPlayerTransfers");
                 });
 
+            modelBuilder.Entity("ElProfArena.Models.CoinTransaction", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Amount")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "CreatedAtUtc");
+
+                    b.ToTable("CoinTransactions");
+                });
+
             modelBuilder.Entity("ElProfArena.Models.Match", b =>
                 {
                     b.Property<Guid>("Id")
@@ -258,6 +287,9 @@ namespace ElProfArena.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("FinishedAtUtc")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Player1Id")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
@@ -268,6 +300,9 @@ namespace ElProfArena.Migrations
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
+
+                    b.Property<string>("WinnerUserId")
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
