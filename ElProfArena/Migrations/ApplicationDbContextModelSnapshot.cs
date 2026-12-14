@@ -100,6 +100,184 @@ namespace ElProfArena.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("ElProfArena.Models.CatchThePlayer.CatchMatchGuess", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CatchMatchRoundId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("GuessedCatchPlayerId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsCorrect")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CatchMatchRoundId");
+
+                    b.HasIndex("GuessedCatchPlayerId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("CatchMatchGuesses");
+                });
+
+            modelBuilder.Entity("ElProfArena.Models.CatchThePlayer.CatchMatchRound", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CatchPlayerId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("EndReason")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("EndedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("MatchId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("RoundNumber")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("StartedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("WinnerUserId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CatchPlayerId");
+
+                    b.HasIndex("MatchId", "RoundNumber")
+                        .IsUnique();
+
+                    b.ToTable("CatchMatchRounds");
+                });
+
+            modelBuilder.Entity("ElProfArena.Models.CatchThePlayer.CatchPlayer", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TmPlayerId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TmPlayerId")
+                        .IsUnique();
+
+                    b.ToTable("CatchPlayers");
+                });
+
+            modelBuilder.Entity("ElProfArena.Models.CatchThePlayer.CatchPlayerTransfer", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CatchPlayerId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ClubFromLogo")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ClubFromName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ClubToLogo")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ClubToName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Fee")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Season")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CatchPlayerId");
+
+                    b.ToTable("CatchPlayerTransfers");
+                });
+
+            modelBuilder.Entity("ElProfArena.Models.Match", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("AbandonedByUserId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Player1Id")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Player2Id")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Player1Id");
+
+                    b.HasIndex("Player2Id");
+
+                    b.ToTable("Matches");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
                     b.Property<string>("Id")
@@ -231,6 +409,81 @@ namespace ElProfArena.Migrations
                     b.HasKey("UserId", "LoginProvider", "Name");
 
                     b.ToTable("AspNetUserTokens", (string)null);
+                });
+
+            modelBuilder.Entity("ElProfArena.Models.CatchThePlayer.CatchMatchGuess", b =>
+                {
+                    b.HasOne("ElProfArena.Models.CatchThePlayer.CatchMatchRound", "CatchMatchRound")
+                        .WithMany()
+                        .HasForeignKey("CatchMatchRoundId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ElProfArena.Models.CatchThePlayer.CatchPlayer", "GuessedCatchPlayer")
+                        .WithMany()
+                        .HasForeignKey("GuessedCatchPlayerId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ElProfArena.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CatchMatchRound");
+
+                    b.Navigation("GuessedCatchPlayer");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("ElProfArena.Models.CatchThePlayer.CatchMatchRound", b =>
+                {
+                    b.HasOne("ElProfArena.Models.CatchThePlayer.CatchPlayer", "CatchPlayer")
+                        .WithMany()
+                        .HasForeignKey("CatchPlayerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ElProfArena.Models.Match", "Match")
+                        .WithMany()
+                        .HasForeignKey("MatchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CatchPlayer");
+
+                    b.Navigation("Match");
+                });
+
+            modelBuilder.Entity("ElProfArena.Models.CatchThePlayer.CatchPlayerTransfer", b =>
+                {
+                    b.HasOne("ElProfArena.Models.CatchThePlayer.CatchPlayer", "CatchPlayer")
+                        .WithMany()
+                        .HasForeignKey("CatchPlayerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CatchPlayer");
+                });
+
+            modelBuilder.Entity("ElProfArena.Models.Match", b =>
+                {
+                    b.HasOne("ElProfArena.Models.ApplicationUser", "Player1")
+                        .WithMany()
+                        .HasForeignKey("Player1Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ElProfArena.Models.ApplicationUser", "Player2")
+                        .WithMany()
+                        .HasForeignKey("Player2Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Player1");
+
+                    b.Navigation("Player2");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

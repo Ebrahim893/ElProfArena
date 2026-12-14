@@ -18,7 +18,7 @@
         public ApplicationUser? Player2 { get; set; }
 
         public MatchStatus Status { get; set; } = MatchStatus.Active;
-
+        public string? AbandonedByUserId { get; set; }
         public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
     }
 }

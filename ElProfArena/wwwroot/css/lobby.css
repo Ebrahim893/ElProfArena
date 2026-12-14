@@ -1,0 +1,123 @@
+﻿html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%
+}
+
+:root {
+    --crimson: #c10e2b;
+    --red: #c40000;
+    --amber: #ffac00;
+    --ink: #0a0a0a;
+    --rose: #e8c9c9
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent
+}
+
+html, body {
+    height: 100%;
+    background: #000;
+    color: #fff;
+    font-family: 'Cairo',system-ui,sans-serif
+}
+
+button {
+    font: inherit;
+    color: inherit;
+    border: 0;
+    background: none;
+    cursor: pointer
+}
+
+.app {
+    position: relative;
+    max-width: 430px;
+    height: 100vh;
+    height: 100dvh;
+    height: var(--app-vh,100dvh);
+    margin: 0 auto;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000 url('/img/bgrdr2.jpg') center/cover no-repeat
+}
+
+    .app::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background: radial-gradient(ellipse 85% 36% at 50% 26%,rgba(255,172,0,.42),rgba(196,0,0,.32) 55%,transparent 78%), linear-gradient(rgba(0,0,0,.66),rgba(8,2,2,.82) 60%,rgba(0,0,0,.9))
+    }
+
+.wrap {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 24px;
+    text-align: center
+}
+
+.logo {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 0 #000)
+}
+
+.spinner {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 5px solid rgba(255,172,0,.25);
+    border-top-color: var(--amber);
+    animation: spin 1s linear infinite
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg)
+    }
+}
+
+.msg {
+    font: 800 19px 'Cairo';
+    color: #fff
+}
+
+.hint {
+    font: 600 13px 'Cairo';
+    color: var(--rose)
+}
+
+.cancel {
+    margin-top: 10px;
+    height: 48px;
+    padding: 0 28px;
+    border-radius: 12px;
+    background: rgba(10,10,10,.8);
+    color: #fff;
+    border: 3px solid #000;
+    box-shadow: 0 5px 0 #000;
+    font: 800 15px 'Cairo'
+}
+
+    .cancel:active {
+        transform: translateY(4px);
+        box-shadow: 0 1px 0 #000
+    }
+
+@media (prefers-reduced-motion:reduce) {
+    .spinner {
+        animation: none
+    }
+}

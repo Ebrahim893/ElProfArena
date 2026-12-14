@@ -67,5 +67,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapRazorPages();
 app.MapHub<ElProfArena.Hubs.MatchmakingHub>("/hubs/matchmaking");
+app.MapHub<ElProfArena.Hubs.CatchPlayerHub>("/hubs/catchplayer");
 
 app.Run();

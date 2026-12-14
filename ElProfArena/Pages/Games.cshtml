@@ -14,6 +14,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@@500;600;700;800&family=IBM+Plex+Mono:wght@@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="~/css/games.css" />
+    
 </head>
 <body>
 
@@ -71,7 +72,7 @@
            لاحقاً هتتبدّل بليستة جايّة من جدول GameDefinition في الداتا بيز.
            ===================================================== */
         const GAMES = [
-          { name: 'خمّن اللاعب',    img: '/img/games/guess-player.jpg', desc: 'لمّح وخمّن مين اللاعب في أقل محاولات.',       href: '' },
+          { name: 'اقبض على اللاعب', img: '/img/games/guess-player.jpg', desc: 'خمّن اللاعب المختفي من تاريخ انتقالاته قبل خصمك.', href: '', playable: true },
           { name: 'تحدي الأندية',   img: '/img/games/clubs.jpg',        desc: 'اربط كل لاعب بناديه قبل ما الوقت يخلص.',      href: '' },
           { name: 'الدوري المصري',  img: '/img/games/egypt-league.jpg', desc: 'اختبر معلوماتك عن الدوري في دقيقة واحدة.',    href: '' },
           { name: 'ركلات الترجيح',  img: '/img/games/penalties.jpg',    desc: 'سدّد وتحدّى خصمك في ركلات حاسمة.',            href: '' },
@@ -146,13 +147,14 @@
         });
         document.addEventListener('click', e => { if (!e.target.closest('.card')) cards.forEach(c => setFlip(c, false)); });
 
-        /* ---------- play ---------- */
+               /* ---------- matchmaking ---------- */
+                /* ---------- play ---------- */
         $('#grid').addEventListener('click', e => {
           const b = e.target.closest('.play'); if (!b) return;
           e.stopPropagation();
           const g = GAMES[+b.dataset.play];
-          if (!g.href) { toast('قريباً: ' + g.name); return; }
-          leave(g.href, 1);
+          if (!g.playable) { toast('قريباً: ' + g.name); return; }
+          leave('/Lobby', 1);
         });
 
         /* ---------- page transitions ---------- */

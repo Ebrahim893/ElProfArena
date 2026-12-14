@@ -1,0 +1,397 @@
+﻿@page "/catch-player/{id:guid}"
+@model ElProfArena.Pages.MatchModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#050505">
+    <title>El Prof Arena — اقبض على اللاعب</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@@600;800;900&family=IBM+Plex+Mono:wght@@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/CatchPlayer.css" />
+</head>
+<body>
+
+    @if (Model.RoomNotFound)
+    {
+        <main class="app" id="app">
+            <div class="notfound">
+                <h2 class="disp" style="font-size:22px">الماتش ده مش موجود</h2>
+                <p style="color:var(--rose)">ممكن يكون خلص أو مش بتاعك.</p>
+                <a href="/Games">رجوع للألعاب</a>
+            </div>
+        </main>
+    }
+    else
+    {
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+            <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></symbol>
+            <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></symbol>
+            <symbol id="i-arrow" viewBox="0 0 48 28"><path d="M4 14h34M29 4l12 10-12 10" fill="none" stroke="#000" stroke-width="9" /><path d="M4 14h34M29 4l12 10-12 10" fill="none" stroke="currentColor" stroke-width="4" /></symbol>
+            <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+            <symbol id="i-shielduser" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><circle cx="12" cy="10.5" r="2.2" /><path d="M8.2 16.2a4 4 0 0 1 7.6 0" /></symbol>
+            <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></symbol>
+            <symbol id="i-next" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>
+            <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></symbol>
+        </svg>
+
+        <main class="app" id="app">
+
+            <header class="top">
+                <div class="round"><small>الجولة</small><b><i id="rNow">1</i>/<span id="rAll">5</span></b></div>
+                <div class="timer" id="timer" role="timer" aria-label="الوقت المتبقي">
+                    <div class="dial">
+                        <svg viewBox="0 0 60 60"><circle class="bg" cx="30" cy="30" r="25" /><circle class="fg" id="arc" cx="30" cy="30" r="25" /></svg>
+                        <div class="num" id="secs">60</div>
+                    </div>
+                </div>
+                <button class="exit" id="exitBtn" aria-label="خروج"><svg class="i"><use href="#i-x" /></svg></button>
+            </header>
+
+            <section class="main">
+                <div class="pwrap">
+                    <div class="poster" id="poster">
+                        <div class="ptitle"><i>★</i><span>مطلوب</span><i>★</i></div>
+                        <div class="disc" id="disc">
+                            <div class="in">
+                                <div class="f front"><span class="q">?</span></div>
+                                <div class="f back"><span class="pic"><img id="pimg" alt="" referrerpolicy="no-referrer"></span></div>
+                            </div>
+                        </div>
+                        <div class="pname" id="pname"><span class="hid">؟؟؟</span></div>
+                        <div class="stamp" id="stamp"></div>
+                    </div>
+                </div>
+
+                <div class="career">
+                    <div class="chead"><div class="ribbon"><span>مسيرة اللاعب</span></div><span class="ccount" id="tCount"></span></div>
+                    <div class="chainwrap"><div class="chain" id="chain"></div></div>
+                </div>
+            </section>
+
+            <section class="bottom">
+                <div class="search" id="search">
+                    <div class="results" id="results" role="listbox"></div>
+                    <div class="sbox">
+                        <span class="e"><svg class="i"><use href="#i-search" /></svg></span>
+                        <input id="q" type="text" placeholder="اكتب اسم اللاعب..." autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+                    </div>
+                </div>
+
+                <div class="verdict" id="verdict">
+                    <div class="msg" id="vmsg"></div>
+                    <button class="cta" id="nextBtn"><span id="nextTxt">الجولة التالية</span><svg class="i"><use href="#i-next" /></svg></button>
+                </div>
+
+                <div class="dock">
+                    <div class="pl me" id="me">
+                        <div class="strikes" id="meX"></div>
+                        <div class="avw"><div class="av" id="meAv"><svg class="i"><use href="#i-shielduser" /></svg></div><div class="score" id="meScore"><small>نقاط</small><b>0</b></div></div>
+                        <b id="meName">Player</b>
+                        <span class="leftbadge">انسحب</span>
+                    </div>
+                    <div class="vs">VS</div>
+                    <div class="pl opp" id="opp">
+                        <div class="strikes" id="oppX"></div>
+                        <div class="avw"><div class="av" id="oppAv"><svg class="i"><use href="#i-user" /></svg></div><div class="score" id="oppScore"><small>نقاط</small><b>0</b></div></div>
+                        <b id="oppName">لاعب</b>
+                        <span class="leftbadge">انسحب</span>
+                    </div>
+                </div>
+            </section>
+
+            <div class="toast" id="toast" role="status"></div>
+            <div class="modal-overlay" id="exitOverlay">
+                <div class="modal-box">
+                    <h3>تأكيد الخروج</h3>
+                    <p>متأكد عايز تخرج؟ هتتحسب منسحب من الماتش ده.</p>
+                    <div class="modal-actions">
+                        <button class="modal-btn cancel" id="exitCancelBtn">إلغاء</button>
+                        <button class="modal-btn confirm" id="exitConfirmBtn">خروج</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@@8.0.0/dist/browser/signalr.min.js"></script>
+        <script>
+                       function setAppHeight(){
+              const h = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+              document.documentElement.style.setProperty('--app-vh', h + 'px');
+            }
+            setAppHeight();
+            setTimeout(setAppHeight, 50);
+            setTimeout(setAppHeight, 300);
+            setTimeout(setAppHeight, 800);
+            window.addEventListener('resize', setAppHeight);
+            window.addEventListener('orientationchange', function(){ setTimeout(setAppHeight, 150); });
+            if (window.visualViewport) {
+              window.visualViewport.addEventListener('resize', setAppHeight);
+            }
+
+            const $ = s => document.querySelector(s);
+            const ico = id => `<svg class="i"><use href="#i-${id}"/></svg>`;
+            const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+            const MATCH_ID = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MatchId.ToString()));
+            const ME_ID = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MyUserId));
+            const OPP_ID = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.OpponentUserId));
+
+            $('#meName').textContent = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.DisplayName));
+            $('#oppName').textContent = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.OpponentName));
+
+            function toast(msg) {
+              const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+              clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 1700);
+            }
+
+            let MAX_STRIKES = 3;
+            function ensureStrikeBoxes(sel) {
+              const box = $(sel);
+              if (!box.children.length) box.innerHTML = Array.from({ length: MAX_STRIKES }, () => `<span class="x">${ico('x')}</span>`).join('');
+            }
+            function paintStrikes(sel, used) {
+              ensureStrikeBoxes(sel);
+              const box = $(sel), left = MAX_STRIKES - used;
+              [...box.children].forEach((x, i) => {
+                const lost = i >= left;
+                if (lost && !x.classList.contains('lost')) x.classList.add('lost');
+                else if (!lost) x.classList.remove('lost');
+              });
+            }
+
+            const scores = {};
+            function setScore(who, n) {
+              const el = $(who === 'opp' ? '#oppScore' : '#meScore'), prev = scores[who] || 0;
+              scores[who] = n; el.querySelector('b').textContent = n;
+              if (n > prev) {
+                el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
+                const f = document.createElement('span'); f.className = 'plus1'; f.textContent = '+1'; el.appendChild(f);
+                setTimeout(() => f.remove(), 950);
+              }
+            }
+
+            function fmtFeeText(f) {
+              const t = String(f ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+              if (!t || t === '-') return { txt: '', loan: false };
+              if (/end of loan/i.test(t)) return { txt: 'عودة', loan: true };
+              if (/loan/i.test(t)) return { txt: 'إعارة', loan: true };
+              if (/free/i.test(t)) return { txt: 'مجاني', loan: false };
+              return { txt: t, loan: false };
+            }
+
+            function renderChain(transfers) {
+              if (!transfers.length) { $('#chain').innerHTML = ''; $('#tCount').textContent = ''; return; }
+              const nodes = [];
+              const first = transfers[0];
+              nodes.push({ name: first.clubFromName, logo: first.clubFromLogo, season: first.season, cls: 'first' });
+              transfers.forEach(t => nodes.push({ name: t.clubToName, logo: t.clubToLogo, season: t.season, fee: fmtFeeText(t.fee), arrow: true }));
+              nodes[nodes.length - 1].cls = 'last';
+              let k = 0;
+              $('#chain').innerHTML = nodes.map(n => {
+                const arrow = n.arrow ? `<div class="arrow" style="--k:${k++}">${ico('arrow')}<small class="${n.fee.loan ? 'loan' : ''}">${esc(n.fee.txt)}</small></div>` : '';
+                const node = `<div class="tnode ${n.cls || ''}" style="--k:${k++}">
+                    <div class="logo"><span class="pic"><img src="${esc(n.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.logo').innerHTML='<span class=&quot;fb&quot;>'+this.dataset.n+'</span>'" data-n="${esc((n.name||'').slice(0,2))}"></span></div>
+                    <b>${esc(n.name)}</b><em>${esc(n.season)}</em></div>`;
+                return arrow + node;
+              }).join('');
+              $('#tCount').textContent = `${transfers.length} انتقالات`;
+              $('#chain').scrollLeft = 0;
+            }
+
+            const CIRC = 2 * Math.PI * 25;
+            $('#arc').style.strokeDasharray = CIRC;
+            let tmr = null, roundStartMs = 0, roundSeconds = 60, timeUpReported = false;
+            function startLocalTimer(startedAtUtcIso, seconds) {
+              stopTimer(); roundSeconds = seconds; roundStartMs = new Date(startedAtUtcIso).getTime(); timeUpReported = false;
+              $('#timer').classList.remove('off');
+              const tick = () => {
+                const elapsed = (Date.now() - roundStartMs) / 1000, left = Math.max(0, roundSeconds - elapsed);
+                $('#arc').style.strokeDashoffset = CIRC * (1 - left / roundSeconds);
+                $('#secs').textContent = Math.ceil(left);
+                $('#timer').classList.toggle('low', left <= 10 && left > 0);
+                if (left <= 0) { stopTimer(); if (!timeUpReported) { timeUpReported = true; conn.invoke('ReportTimeUp', MATCH_ID).catch(()=>{}); } }
+              };
+              tick(); tmr = setInterval(tick, 150);
+            }
+            function stopTimer() { clearInterval(tmr); tmr = null; }
+
+            const app = $('#app'), disc = $('#disc');
+            let roundOver = false;
+            function resetPoster() {
+              roundOver = false; app.classList.remove('done');
+              disc.classList.remove('shown', 'won', 'lost'); $('#poster').classList.remove('won', 'lost');
+              $('#pname').innerHTML = '<span class="hid">؟؟؟</span>'; $('#stamp').textContent = '';
+            }
+            function revealPlayer(name, img, iWon) {
+              $('#pimg').src = img;
+              $('#pname').innerHTML = `<span class="nm">${esc(name)}</span>`;
+              disc.classList.add('shown', iWon ? 'won' : 'lost');
+              $('#poster').classList.add(iWon ? 'won' : 'lost');
+              $('#stamp').textContent = iWon ? 'اتقبض عليه!' : 'هرب منك!';
+            }
+
+            const q = $('#q'), resultsBox = $('#results'), searchEl = $('#search');
+            let seq = 0, myStrikesUsed = 0;
+            async function runSearch() {
+              const text = q.value; const my = ++seq;
+              if (text.trim().length < 2) { resultsBox.classList.remove('open'); return; }
+              const res = await fetch(`/catch-player/${MATCH_ID}?handler=Search&q=${encodeURIComponent(text)}`);
+              const list = await res.json();
+              if (my !== seq) return;
+              resultsBox.innerHTML = list.length
+                ? list.map(p => `<button class="res" role="option" data-id="${p.id}">
+                    <span class="ph">${p.img ? `<span class="pic"><img src="${esc(p.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()"></span>` : ico('user')}</span>
+                    <span class="n">${esc(p.name)}</span></button>`).join('')
+                : `<div class="none">مفيش لاعب بالاسم ده</div>`;
+              resultsBox.classList.add('open');
+            }
+            q.addEventListener('input', runSearch);
+            q.addEventListener('keydown', e => {
+              const items = [...resultsBox.querySelectorAll('.res')]; if (!items.length) return;
+              let i = items.findIndex(x => x.classList.contains('act'));
+              if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault(); items[i]?.classList.remove('act');
+                i = e.key === 'ArrowDown' ? (i + 1) % items.length : (i - 1 + items.length) % items.length;
+                items[i].classList.add('act'); items[i].scrollIntoView({ block: 'nearest' });
+              } else if (e.key === 'Enter') { e.preventDefault(); (items[i] || items[0]).click(); }
+              else if (e.key === 'Escape') resultsBox.classList.remove('open');
+            });
+            document.addEventListener('click', e => { if (!e.target.closest('.search')) resultsBox.classList.remove('open'); });
+            resultsBox.addEventListener('click', e => { const b = e.target.closest('.res'); if (b) guess(+b.dataset.id); });
+
+            async function guess(id) {
+              if (roundOver || myStrikesUsed >= MAX_STRIKES) return;
+              resultsBox.classList.remove('open'); q.value = ''; q.blur();
+              await conn.invoke('SubmitGuess', MATCH_ID, id).catch(()=>{});
+            }
+
+            const conn = new signalR.HubConnectionBuilder().withUrl('/hubs/catchplayer').withAutomaticReconnect().build();
+
+            conn.on('RoundState', data => {
+                resetReadyUi();
+                            if (data.abandonedByUserId === OPP_ID) markLeft('opp');
+            if (data.abandonedByUserId === ME_ID) markLeft('me');
+              MAX_STRIKES = data.maxStrikes;
+              resetPoster();
+              $('#rNow').textContent = data.roundNumber; $('#rAll').textContent = data.totalRounds;
+              renderChain(data.transfers);
+              myStrikesUsed = (data.strikes && data.strikes[ME_ID]) || 0;
+              paintStrikes('#meX', myStrikesUsed);
+              paintStrikes('#oppX', (data.strikes && data.strikes[OPP_ID]) || 0);
+              setScore('me', (data.scores && data.scores[ME_ID]) || 0);
+              setScore('opp', (data.scores && data.scores[OPP_ID]) || 0);
+              startLocalTimer(data.startedAtUtc, data.roundSeconds);
+              q.disabled = false;
+            });
+
+            conn.on('StrikeUpdate', (userId, count) => {
+              if (userId === ME_ID) {
+                myStrikesUsed = count; paintStrikes('#meX', count);
+                if (count >= MAX_STRIKES) { toast('خلصت محاولاتك، استنى خصمك'); q.disabled = true; }
+                else { searchEl.classList.remove('shake'); void searchEl.offsetWidth; searchEl.classList.add('shake'); if (navigator.vibrate) navigator.vibrate(120); }
+              } else { paintStrikes('#oppX', count); }
+            });
+
+            conn.on('RoundEnded', data => {
+              roundOver = true; stopTimer(); $('#timer').classList.add('off'); q.disabled = true;
+              const iWon = data.winnerUserId === ME_ID;
+              revealPlayer(data.answer.name, data.answer.img, iWon);
+              if (data.winnerUserId) setScore(iWon ? 'me' : 'opp', (scores[iWon ? 'me' : 'opp'] || 0) + 1);
+
+              let txt, ic, cls;
+              if (data.reason === 'Won') { txt = iWon ? 'إجابة صح! +1 نقطة' : 'الخصم خمّن قبلك!'; ic = iWon ? 'check' : 'x'; cls = iWon ? '' : 'bad'; }
+              else if (data.reason === 'TimeUp') { txt = 'الوقت خلص'; ic = 'clock'; cls = 'bad'; }
+              else { txt = 'خلصتوا المحاولات'; ic = 'x'; cls = 'bad'; }
+
+              $('#vmsg').innerHTML = `${ico(ic)}${txt}`;
+              $('#verdict').className = 'verdict ' + cls;
+              $('#nextTxt').textContent = data.isFinalRound ? 'عرض النتيجة' : 'الجولة التالية';
+              app.classList.add('done');
+            });
+
+            conn.on('MatchResult', data => {
+              const myWins = data.player1Id === ME_ID ? data.player1Wins : data.player2Wins;
+              const oppWins = data.player1Id === ME_ID ? data.player2Wins : data.player1Wins;
+              toast(`النتيجة النهائية: ${myWins} - ${oppWins}`);
+              setTimeout(() => leave('/Games', -1), 2200);
+            });
+
+            conn.on('ErrorMsg', msg => toast(msg));
+
+            conn.start().then(() => conn.invoke('JoinMatch', MATCH_ID)).catch(() => toast('حصلت مشكلة في الاتصال'));
+            let readySent = false, readyTimer = null;
+            function resetReadyUi() { readySent = false; clearInterval(readyTimer); $('#nextBtn').disabled = false; }
+
+            $('#nextBtn').addEventListener('click', () => {
+              if (readySent) return;
+              readySent = true; $('#nextBtn').disabled = true;
+              conn.invoke('ReadyForNextRound', MATCH_ID).catch(()=>{});
+              let secs = 10;
+              $('#nextTxt').textContent = `في انتظار الخصم (${secs})`;
+              clearInterval(readyTimer);
+              readyTimer = setInterval(() => {
+                secs--;
+                if (secs <= 0) { clearInterval(readyTimer); return; }
+                $('#nextTxt').textContent = `في انتظار الخصم (${secs})`;
+              }, 1000);
+            });
+
+            conn.on('ReadyUpdate', userId => { if (userId !== ME_ID) toast('الخصم جاهز للجولة الجاية'); });
+            function markLeft(which) { $(which === 'opp' ? '#opp' : '#me').classList.add('left'); }
+
+            conn.on('OpponentLeft', userId => {
+              if (userId === OPP_ID) { markLeft('opp'); toast('الخصم خرج من اللعبة، تقدر تكمل وحدك'); }
+              else if (userId === ME_ID) { markLeft('me'); }
+            });
+
+            const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, DX = 36;
+            function leave(url, dir) {
+              sessionStorage.setItem('elprof_nav', dir > 0 ? 'fwd' : 'back');
+              if (reduce) { location.href = url; return; }
+              app.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${dir * DX}px)` }],
+                          { duration: 260, easing: 'cubic-bezier(.4,0,.8,.4)', fill: 'forwards' }).finished.then(() => { location.href = url; });
+            }
+                        function askExitConfirm() {
+              return new Promise(resolve => {
+                const overlay = $('#exitOverlay');
+                overlay.classList.add('show');
+                const cancelBtn = $('#exitCancelBtn'), confirmBtn = $('#exitConfirmBtn');
+                function cleanup() {
+                  overlay.classList.remove('show');
+                  cancelBtn.removeEventListener('click', onCancel);
+                  confirmBtn.removeEventListener('click', onConfirm);
+                }
+                function onCancel() { cleanup(); resolve(false); }
+                function onConfirm() { cleanup(); resolve(true); }
+                cancelBtn.addEventListener('click', onCancel);
+                confirmBtn.addEventListener('click', onConfirm);
+              });
+            }
+
+
+                        $('#exitBtn').addEventListener('click', async () => {
+              const sure = await askExitConfirm();
+              if (sure) {
+                await conn.invoke('LeaveMatch', MATCH_ID).catch(() => {});
+                leave('/Games', -1);
+              }
+            });
+
+            (function enter() {
+              const nav = sessionStorage.getItem('elprof_nav'); sessionStorage.removeItem('elprof_nav');
+              if (reduce || !nav) return;
+              app.animate([{ opacity: 0, transform: `translateX(${nav === 'fwd' ? -DX : DX}px)` }, { opacity: 1, transform: 'none' }],
+                          { duration: 420, easing: 'cubic-bezier(.22,.8,.24,1)' });
+            })();
+            addEventListener('pageshow', e => { if (e.persisted) app.getAnimations().forEach(a => a.cancel()); });
+        </script>
+    }   
+   
+</body>
+</html>
