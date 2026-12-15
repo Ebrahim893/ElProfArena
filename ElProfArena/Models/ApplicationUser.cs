@@ -11,5 +11,6 @@ namespace ElProfArena.Models
         public int Coins { get; set; } = 0;
 
         public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
+        public bool IsBanned { get; set; } = false;
     }
 }

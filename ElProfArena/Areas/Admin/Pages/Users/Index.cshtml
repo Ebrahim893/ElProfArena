@@ -1,0 +1,48 @@
+﻿@page "/Admin/Users"
+@model ElProfArena.Areas.Admin.Pages.Users.IndexModel
+@{
+    ViewData["Title"] = "إدارة المستخدمين";
+}
+
+<form method="get" style="margin-bottom:16px;display:flex;gap:10px">
+    <input type="text" name="Q" value="@Model.Q" placeholder="ابحث بالاسم أو الإيميل..."
+           style="flex:1;max-width:320px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:#fff;font-family:'Cairo',sans-serif" />
+    <button type="submit" class="adm-btn primary">بحث</button>
+</form>
+
+<table class="adm-table">
+    <thead>
+        <tr>
+            <th>الاسم</th>
+            <th>الإيميل</th>
+            <th>الكوينز</th>
+            <th>تاريخ التسجيل</th>
+            <th>تعديل الكوينز</th>
+            <th>الحالة</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var u in Model.Users)
+        {
+            <tr>
+                <td style="font-weight:700;color:var(--cream)">@u.DisplayName</td>
+                <td style="color:var(--muted);font-size:13px">@u.Email</td>
+                <td class="num">@u.Coins</td>
+                <td class="num">@u.CreatedAtUtc.ToString("yyyy-MM-dd")</td>
+                <td>
+                    <form method="post" asp-page-handler="AdjustCoins" asp-route-id="@u.Id" asp-route-Q="@Model.Q" style="display:flex;gap:6px;align-items:center">
+                        <input type="number" name="amount" placeholder="+/-"
+                               style="width:90px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;color:#fff;font-family:var(--mono)" />
+                        <button type="submit" class="adm-btn small">تعديل</button>
+                    </form>
+                </td>
+                <td>
+                    <form method="post" asp-page-handler="ToggleBan" asp-route-id="@u.Id" asp-route-Q="@Model.Q"
+                          onsubmit="return confirm('@(u.IsBanned ? "تفك الحظر عن" : "تحظر") \'@u.DisplayName\'؟');">
+                        <button type="submit" class="badge @(u.IsBanned ? "off" : "on")">@(u.IsBanned ? "محظور" : "فعّال")</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

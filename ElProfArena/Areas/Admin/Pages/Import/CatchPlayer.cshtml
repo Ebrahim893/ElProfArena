@@ -1,0 +1,22 @@
+﻿@page "/Admin/Import/CatchPlayer"
+@model ElProfArena.Areas.Admin.Pages.Import.CatchPlayerModel
+@{
+    ViewData["Title"] = "استيراد بيانات اقبض على اللاعب";
+}
+
+<form method="post" enctype="multipart/form-data" class="adm-form" style="max-width:480px">
+    @Html.AntiForgeryToken()
+
+    <label>ملف اللاعبين (players.csv)</label>
+    <input type="file" name="playersFile" accept=".csv" required />
+
+    <label>ملف الانتقالات (transfers.csv)</label>
+    <input type="file" name="transfersFile" accept=".csv" required />
+
+    <button type="submit" class="adm-btn primary" style="margin-top:16px">استيراد</button>
+</form>
+
+@if (Model.ResultMessage != null)
+{
+    <div class="stat-card" style="margin-top:20px;white-space:pre-wrap">@Model.ResultMessage</div>
+}

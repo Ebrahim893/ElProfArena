@@ -70,6 +70,17 @@ namespace ElProfArena.Pages.Account
                 { StatusCode = 400 };
             }
 
+            if (user.IsBanned)
+            {
+                await _signInManager.SignOutAsync();
+                return new JsonResult(new
+                {
+                    success = false,
+                    errors = new { password = "الحساب ده متوقف حاليًا." }
+                })
+                { StatusCode = 403 };
+            }
+
             return new JsonResult(new { success = true, redirectUrl = "/" });
         }
     }
