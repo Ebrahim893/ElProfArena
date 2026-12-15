@@ -68,18 +68,17 @@
         window.addEventListener('resize', setAppHeight);
         window.addEventListener('orientationchange', function(){ setTimeout(setAppHeight, 150); });
 
-        /* =====================================================
-           الألعاب — بيانات تجريبية ثابتة دلوقتي (مفيش href لحد ما نبني لعبة حقيقية).
-           لاحقاً هتتبدّل بليستة جايّة من جدول GameDefinition في الداتا بيز.
-           ===================================================== */
-        const GAMES = [
-          { name: 'اقبض على اللاعب', img: '/img/games/guess-player.jpg', desc: 'خمّن اللاعب المختفي من تاريخ انتقالاته قبل خصمك.', href: '', playable: true },
-          { name: 'تحدي الأندية',   img: '/img/games/clubs.jpg',        desc: 'اربط كل لاعب بناديه قبل ما الوقت يخلص.',      href: '' },
-          { name: 'الدوري المصري',  img: '/img/games/egypt-league.jpg', desc: 'اختبر معلوماتك عن الدوري في دقيقة واحدة.',    href: '' },
-          { name: 'ركلات الترجيح',  img: '/img/games/penalties.jpg',    desc: 'سدّد وتحدّى خصمك في ركلات حاسمة.',            href: '' },
-          { name: 'ماتش البروف',    img: '/img/games/el-prof.jpg',      desc: 'تحدي خاص مع البروف، فوزة واحدة تكفي.',        href: '' },
-          { name: 'كورة وأرقام',    img: '/img/games/numbers.jpg',      desc: 'خمّن الرقم الأقرب واكسب عملات إضافية.',       href: '' }
-        ];
+       /* =====================================================
+   الألعاب — جايّة من جدول GameDefinition في الداتابيز.
+   ===================================================== */
+const GAMES = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Games.Select(g => new {
+    id = g.Id,
+    name = g.Name,
+    img = g.ImageUrl,
+    desc = g.Description,
+    href = g.Href,
+    locked = g.Locked
+})));
 
         const $ = s => document.querySelector(s);
         const ico = id => `<svg class="i"><use href="#i-${id}"/></svg>`;
@@ -150,13 +149,13 @@
 
                /* ---------- matchmaking ---------- */
                 /* ---------- play ---------- */
-        $('#grid').addEventListener('click', e => {
-          const b = e.target.closest('.play'); if (!b) return;
-          e.stopPropagation();
-          const g = GAMES[+b.dataset.play];
-          if (!g.playable) { toast('قريباً: ' + g.name); return; }
-          leave('/Lobby', 1);
-        });
+ $('#grid').addEventListener('click', e => {
+  const b = e.target.closest('.play'); if (!b) return;
+  e.stopPropagation();
+  const g = GAMES[+b.dataset.play];
+  if (g.locked) { toast('قريباً: ' + g.name); return; }
+  leave(g.href || ('/Lobby?gameId=' + g.id), 1);
+});
 
         /* ---------- page transitions ---------- */
         const app = $('#app');

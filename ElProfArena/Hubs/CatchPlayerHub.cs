@@ -49,6 +49,9 @@ namespace ElProfArena.Hubs
                 return;
             }
 
+            match.LastActivityUtc = DateTime.UtcNow;
+            await _db.SaveChangesAsync();
+
             await Groups.AddToGroupAsync(Context.ConnectionId, GroupName(matchId));
             ConnectionInfo[Context.ConnectionId] = (matchId, UserId);
             ActiveConnections.AddOrUpdate((matchId, UserId), 1, (_, c) => c + 1);
@@ -205,6 +208,10 @@ namespace ElProfArena.Hubs
                 round.EndedAtUtc = DateTime.UtcNow;
                 round.WinnerUserId = winnerUserId;
                 round.EndReason = reason;
+
+                var match = await _db.Matches.FindAsync(matchId);
+                if (match != null) match.LastActivityUtc = DateTime.UtcNow;
+
                 await _db.SaveChangesAsync();
 
                 await BroadcastRoundEnded(matchId, round);

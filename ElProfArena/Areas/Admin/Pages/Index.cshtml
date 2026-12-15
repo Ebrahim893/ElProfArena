@@ -1,0 +1,28 @@
+﻿@page "/Admin"
+@model ElProfArena.Areas.Admin.Pages.IndexModel
+@{
+    ViewData["Title"] = "نظرة عامة";
+}
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="lbl">عدد اللاعبين</div>
+        <div class="val">@Model.TotalUsers</div>
+    </div>
+    <div class="stat-card">
+        <div class="lbl">الألعاب (ظاهرة / الكل)</div>
+        <div class="val">@Model.VisibleGames / @Model.TotalGames</div>
+    </div>
+    <div class="stat-card">
+        <div class="lbl">إجمالي الماتشات</div>
+        <div class="val">@Model.TotalMatches</div>
+    </div>
+    <div class="stat-card">
+        <div class="lbl">ماتشات شغالة دلوقتي</div>
+        <div class="val">@Model.ActiveMatches</div>
+    </div>
+    <div class="stat-card">
+        <div class="lbl">إجمالي الكوينز الموزّعة</div>
+        <div class="val">@Model.TotalCoinsAwarded</div>
+    </div>
+</div>

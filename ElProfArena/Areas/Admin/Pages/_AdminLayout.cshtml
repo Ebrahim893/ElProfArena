@@ -1,0 +1,49 @@
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#050202">
+    <title>@ViewData["Title"] - لوحة التحكم | El Prof Arena</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/admin.css" />
+</head>
+<body>
+    <div class="adm">
+        <button class="adm-burger" id="admBurger" aria-label="فتح القائمة">
+            <svg viewBox="0 0 24 24" class="i"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+        </button>
+
+        <aside class="adm-side" id="admSide">
+            <div class="adm-logo">
+                <img src="/img/logo.png" alt="" onerror="this.style.display='none'">
+                <b>El Prof Arena</b>
+            </div>
+            <nav class="adm-nav">
+                <a href="/Admin" class="@(ViewContext.RouteData.Values["page"]?.ToString() == "/Index" ? "on" : "")">نظرة عامة</a>
+            </nav>
+            <div class="adm-side-foot">
+                <a href="/" class="adm-exit">↩ رجوع للموقع</a>
+            </div>
+        </aside>
+
+        <div class="adm-main">
+            <header class="adm-top">
+                <h1>@ViewData["Title"]</h1>
+            </header>
+            <main class="adm-content">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('admBurger').addEventListener('click', () => {
+            document.getElementById('admSide').classList.toggle('open');
+        });
+    </script>
+</body>
+</html>

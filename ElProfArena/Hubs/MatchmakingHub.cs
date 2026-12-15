@@ -21,12 +21,12 @@ namespace ElProfArena.Hubs
             _userManager = userManager;
         }
 
-        public async Task JoinQueue()
+        public async Task JoinQueue(int gameId)
         {
             var userId = Context.UserIdentifier;
             if (string.IsNullOrEmpty(userId)) return;
 
-            var opponent = _queue.JoinAndTryPair(userId, Context.ConnectionId);
+            var opponent = _queue.JoinAndTryPair(userId, Context.ConnectionId, gameId);
 
             if (opponent == null)
             {
@@ -38,7 +38,8 @@ namespace ElProfArena.Hubs
             {
                 Player1Id = opponent.UserId,
                 Player2Id = userId,
-                Status = MatchStatus.Active
+                Status = MatchStatus.Active,
+                GameDefinitionId = gameId
             };
             _db.Matches.Add(match);
             await _db.SaveChangesAsync();

@@ -17,7 +17,7 @@ namespace ElProfArena.Data
         public DbSet<ElProfArena.Models.CatchThePlayer.CatchMatchRound> CatchMatchRounds { get; set; } = null!;
         public DbSet<ElProfArena.Models.CatchThePlayer.CatchMatchGuess> CatchMatchGuesses { get; set; } = null!;
         public DbSet<CoinTransaction> CoinTransactions { get; set; }
-
+        public DbSet<GameDefinition> GameDefinitions { get; set; } = null!;
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
@@ -39,6 +39,11 @@ namespace ElProfArena.Data
                  .WithMany()
                  .HasForeignKey(m => m.Player2Id)
                  .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne(m => m.GameDefinition)
+                 .WithMany()
+                 .HasForeignKey(m => m.GameDefinitionId)
+                 .OnDelete(DeleteBehavior.SetNull);
             });
 
             builder.Entity<ElProfArena.Models.CatchThePlayer.CatchPlayer>(b =>

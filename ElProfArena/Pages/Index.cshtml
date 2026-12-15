@@ -64,7 +64,7 @@
                 <button class="avatar" data-msg="الملف الشخصي" aria-label="الملف الشخصي"><svg class="i"><use href="#i-shielduser" /></svg></button>
                 <div class="pinfo">
                     <b id="pname">Player</b>
-                    <span class="rank"><svg class="i"><use href="#i-medal" /></svg>خارج أفضل 100</span>
+                    <span class="rank"><svg class="i"><use href="#i-medal" /></svg><span id="rankBadgeText">خارج أفضل 100</span></span>
                 </div>
             </div>
             <div class="coins">
@@ -108,7 +108,7 @@
                         <button class="sq" data-msg="المتجر" aria-label="المتجر"><svg class="i"><use href="#i-store" /></svg></button>
                     </div>
                     <img class="logo" id="logoImg" alt="El Prof Arena" src="/img/logo.png" onerror="this.hidden=true">
-                    <div class="season"><svg class="i"><use href="#i-stadium" /></svg>الموسم الأول<s></s>الساحة الغربية</div>
+                    @* <div class="season"><svg class="i"><use href="#i-stadium" /></svg>الموسم الأول<s></s>الساحة الغربية</div> *@
                 </div>
                 <div class="actions">
                     <button class="cta play" id="playBtn">
@@ -116,7 +116,7 @@
                         <span class="ib"><svg class="i"><use href="#i-play" /></svg></span>
                     </button>
                     <button class="cta vs" id="vsBtn">
-                        <span class="tx"><b>ماتش البروف</b><span>تحدي خاص</span></span>
+                        <span class="tx"><b>التحدي اليومي</b><span>تحدي خاص يوميا</span></span>
                         <span class="ib"><svg class="i"><use href="#i-swords" /></svg></span>
                     </button>
                 </div>
@@ -168,7 +168,7 @@
         const $  = s => document.querySelector(s);
         const $$ = s => [...document.querySelectorAll(s)];
 
-        const SERVER_STATE = { name: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.DisplayName)), coins: @Model.Coins };
+        const SERVER_STATE = { name: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.DisplayName)), coins: @Model.Coins, rank: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.GlobalRank)) };
         const state = { name: SERVER_STATE.name, coins: SERVER_STATE.coins };
 
         /* ---------- coins / name ---------- */
@@ -182,6 +182,7 @@
         }
         countTo($('#coins'), state.coins);
         $('#pname').textContent = state.name;
+        $('#rankBadgeText').textContent = (SERVER_STATE.rank && SERVER_STATE.rank <= 100) ? `رانك #${SERVER_STATE.rank}` : 'خارج أفضل 100';
 
         /* ---------- toast ---------- */
         let timer;
@@ -192,7 +193,7 @@
         }
         $$('[data-msg]').forEach(el => el.addEventListener('click', () => toast(el.dataset.msg)));
         $('#playBtn').addEventListener('click', () => leave('/Games', 1));
-        $('#vsBtn').addEventListener('click', () => { toast('ماتش مع البروف!'); });
+        $('#vsBtn').addEventListener('click', () => { toast('تحدي يومي'); });
 
         /* ---------- logout ---------- */
         $('#logoutBtn').addEventListener('click', async () => {
@@ -227,40 +228,57 @@
         sessionStorage.removeItem('elprof_nav');
         addEventListener('pageshow', e => { if (e.persisted) $('.app').getAnimations().forEach(a => a.cancel()); });
 
-        /* ---------- rankings (بيانات تجريبية لحد ما نبني نظام الترتيب الحقيقي) ---------- */
+                /* ---------- rankings ---------- */
         const ico = id => `<svg class="i"><use href="#i-${id}"/></svg>`;
         const fmt = v => v.toLocaleString('en-US');
-        const PLAYERS = [
-          ['كابتن حمادة', 51987, 38], ['أبو تريكة 10', 44551, 33], ['ملك الكورة', 40480, 29],
-          ['زيزو الأسطورة', 31238, 10], ['بيبو الجن', 30127, 46], ['الدحيح', 24947, 41],
-          ['سيد الشاشة', 20892, 16], ['فهد الملعب', 19486, 40], ['مودي الأهلاوي', 16203, 17],
-          ['عم صلاح', 14301, 49], ['ياسمين اللاعبة', 11887, 47], ['نجم الزمالك', 10401, 10],
-          ['حودة الصاروخ', 8920, 23], ['ميدو القناص', 7640, 31], ['الكوتش عمر', 6510, 12],
-          ['شيكابالا', 5630, 44], ['تامر الذهبي', 4810, 19], ['بطل الحارة', 4120, 27],
-          ['رامي الهداف', 3540, 35], ['سمسم الذكي', 3010, 21]
-        ];
         const ROW_ICONS = ['zap','shield','ball','award','starc','flame','medal'];
 
-        function board(k, mult) {
-          let x = k * 7919 + 13; const r = () => (x = (x * 16807) % 2147483647) / 2147483647;
-          return PLAYERS.map(([name, pts, lvl]) => ({ name, lvl, pts: mult === 1 ? pts : Math.round(pts * mult * (0.88 + r() * .24)) }))
-                        .sort((a, b) => b.pts - a.pts);
-        }
         const row = (p, n, icon, i) =>
           `<div class="row ${p.me ? 'me' : ''}" style="--i:${i}"><span class="n">${n}</span><span class="ic">${ico(icon)}</span>` +
-          `<span class="nm">${p.name}<small>المستوى ${p.lvl}</small></span><span class="pt"><span class="coin">$</span>${fmt(p.pts)}</span></div>`;
+          `<span class="nm">${p.name}<small>المستوى ${p.level}</small></span><span class="pt"><span class="coin">$</span>${fmt(p.points)}</span></div>`;
         const pod = (p, cls, n, icon, crown) =>
           `<div class="pod ${cls}"><div class="av">${crown ? `<span class="crown">${ico('crown')}</span>` : ''}${ico(icon)}</div>` +
-          `<b>${p.name}</b><div class="sc">${fmt(p.pts)}</div><div class="step">${n}</div></div>`;
+          `<b>${p.name}</b><div class="sc">${fmt(p.points)}</div><div class="step">${n}</div></div>`;
 
-        function renderRanks(tab = 'week') {
-          const list = board({ week: 1, month: 2, all: 3 }[tab], { week: 1, month: 3.4, all: 9.2 }[tab]);
-          const [a, b, c] = list;
-          $('#podium').innerHTML = pod(b, 'p2', 2, 'medal') + pod(a, 'p1', 1, 'flame', true) + pod(c, 'p3', 3, 'rocket');
-          const rows = list.slice(3).map((p, i) => row(p, i + 4, ROW_ICONS[i % ROW_ICONS.length], i));
-          const me = { name: state.name + ' (أنت)', lvl: 7, pts: Math.round(list[19].pts * .6), me: true };
-          rows.push(row(me, '+100', 'shielduser', rows.length));
+        const ranksCache = {};
+        async function fetchRanks(tab) {
+          if (ranksCache[tab]) return ranksCache[tab];
+          const res = await fetch(`/?handler=Ranks&period=${tab}`);
+          const data = await res.json();
+          ranksCache[tab] = data;
+          return data;
+        }
+
+        async function renderRanks(tab = 'week') {
+          const data = await fetchRanks(tab);
+          const top = data.top || [];
+          const me = data.me;
+
+          if (top.length === 0) {
+            $('#podium').innerHTML = '';
+            $('#rlist').innerHTML = `<div class="row"><span class="nm">لسه مفيش نتايج كفاية في الفترة دي</span></div>`;
+            return;
+          }
+
+          const [a, b, c] = top;
+          $('#podium').innerHTML =
+            (b ? pod(b, 'p2', 2, 'medal') : '') +
+            (a ? pod(a, 'p1', 1, 'flame', true) : '') +
+            (c ? pod(c, 'p3', 3, 'rocket') : '');
+
+          const rest = top.slice(3);
+          const rows = rest.map((p, i) => row(p, p.rank, ROW_ICONS[i % ROW_ICONS.length], i));
+
+          if (me && !top.some(p => p.userId === me.userId)) {
+            rows.push(row({ ...me, name: me.name + ' (أنت)', me: true }, me.rank, 'shielduser', rows.length));
+          }
+
           $('#rlist').innerHTML = rows.join('');
+
+          if (me) {
+            const myRowIndex = rest.findIndex(p => p.userId === me.userId);
+            if (myRowIndex >= 0) $('#rlist').children[myRowIndex]?.classList.add('me');
+          }
         }
         $('#rtabs').addEventListener('click', e => {
           const b = e.target.closest('button'); if (!b) return;

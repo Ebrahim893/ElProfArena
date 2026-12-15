@@ -275,6 +275,43 @@ namespace ElProfArena.Migrations
                     b.ToTable("CoinTransactions");
                 });
 
+            modelBuilder.Entity("ElProfArena.Models.GameDefinition", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Href")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("Locked")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Visible")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("GameDefinitions");
+                });
+
             modelBuilder.Entity("ElProfArena.Models.Match", b =>
                 {
                     b.Property<Guid>("Id")
@@ -288,6 +325,12 @@ namespace ElProfArena.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<DateTime?>("FinishedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("GameDefinitionId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("LastActivityUtc")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Player1Id")
@@ -305,6 +348,8 @@ namespace ElProfArena.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("GameDefinitionId");
 
                     b.HasIndex("Player1Id");
 
@@ -504,6 +549,11 @@ namespace ElProfArena.Migrations
 
             modelBuilder.Entity("ElProfArena.Models.Match", b =>
                 {
+                    b.HasOne("ElProfArena.Models.GameDefinition", "GameDefinition")
+                        .WithMany()
+                        .HasForeignKey("GameDefinitionId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("ElProfArena.Models.ApplicationUser", "Player1")
                         .WithMany()
                         .HasForeignKey("Player1Id")
@@ -515,6 +565,8 @@ namespace ElProfArena.Migrations
                         .HasForeignKey("Player2Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("GameDefinition");
 
                     b.Navigation("Player1");
 

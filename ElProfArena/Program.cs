@@ -2,6 +2,7 @@
 using ElProfArena.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Mvc.RazorPages;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -48,7 +49,16 @@ builder.Services.AddScoped<ElProfArena.Services.IAppEmailSender, ElProfArena.Ser
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<ElProfArena.Services.MatchmakingQueueService>();
 
-builder.Services.AddRazorPages();
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("AdminOnly", policy => policy.RequireRole("Admin"));
+});
+
+builder.Services.AddRazorPages(options =>
+{
+    // أي صفحة جوه Areas/Admin محمية تلقائيًا - محدش يدخلها غير اللي معاه رول Admin
+    options.Conventions.AuthorizeAreaFolder("Admin", "/", "AdminOnly");
+});
 
 var app = builder.Build();
 

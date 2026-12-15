@@ -64,7 +64,8 @@
           leave('/catch-player/' + matchId, 1);
         });
 
-        conn.start().then(() => conn.invoke('JoinQueue'))
+                const GAME_ID = @Model.GameId;
+        conn.start().then(() => conn.invoke('JoinQueue', GAME_ID))
           .catch(() => { document.getElementById('msg').textContent = 'حصلت مشكلة في الاتصال'; });
 
         document.getElementById('cancelBtn').addEventListener('click', async () => {

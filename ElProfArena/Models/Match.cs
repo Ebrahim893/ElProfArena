@@ -22,5 +22,8 @@
         public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
         public string? WinnerUserId { get; set; }
         public DateTime? FinishedAtUtc { get; set; }
+        public int? GameDefinitionId { get; set; }
+        public GameDefinition? GameDefinition { get; set; }
+        public DateTime LastActivityUtc { get; set; } = DateTime.UtcNow;
     }
 }

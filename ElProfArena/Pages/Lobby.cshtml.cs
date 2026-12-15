@@ -6,8 +6,11 @@ namespace ElProfArena.Pages
     [Authorize]
     public class LobbyModel : PageModel
     {
-        public void OnGet()
+        public int GameId { get; set; }
+
+        public void OnGet(int gameId)
         {
+            GameId = gameId;
         }
     }
 }
