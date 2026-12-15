@@ -1,0 +1,54 @@
+﻿@page "/Admin/Games"
+@model ElProfArena.Areas.Admin.Pages.Games.IndexModel
+@{
+    ViewData["Title"] = "إدارة الألعاب";
+}
+
+<div style="display:flex;justify-content:flex-end;margin-bottom:16px">
+    <a href="/Admin/Games/Create" class="adm-btn primary">+ لعبة جديدة</a>
+</div>
+
+<table class="adm-table">
+    <thead>
+        <tr>
+            <th>الترتيب</th>
+            <th>الصورة</th>
+            <th>الاسم</th>
+            <th>عدد الماتشات</th>
+            <th>شغالة دلوقتي</th>
+            <th>ظاهرة</th>
+            <th>مقفولة</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var g in Model.Games)
+        {
+            <tr>
+                <td class="num">@g.SortOrder</td>
+                <td><img src="@g.ImageUrl" alt="" class="adm-thumb" onerror="this.style.visibility='hidden'"></td>
+                <td>
+                    <a href="/Admin/Games/Edit/@g.Id" style="font-weight:700;color:var(--cream)">@g.Name</a>
+                </td>
+                <td class="num">@g.MatchCount</td>
+                <td class="num">@g.ActiveNow</td>
+                <td>
+                    <form method="post" asp-page-handler="ToggleVisible" asp-route-id="@g.Id">
+                        <button type="submit" class="badge @(g.Visible ? "on" : "off")">@(g.Visible ? "ظاهرة" : "مخفية")</button>
+                    </form>
+                </td>
+                <td>
+                    <form method="post" asp-page-handler="ToggleLocked" asp-route-id="@g.Id">
+                        <button type="submit" class="badge @(g.Locked ? "off" : "on")">@(g.Locked ? "مقفولة" : "متاحة")</button>
+                    </form>
+                </td>
+                <td>
+                    <form method="post" asp-page-handler="Delete" asp-route-id="@g.Id"
+                          onsubmit="return confirm('متأكد إنك عايز تمسح \'@g.Name\'؟ الخطوة دي مينفعش ترجع فيها.');">
+                        <button type="submit" class="adm-btn danger small">حذف</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

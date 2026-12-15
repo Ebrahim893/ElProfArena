@@ -1,0 +1,33 @@
+﻿@page "/Admin/Games/Create"
+@model ElProfArena.Areas.Admin.Pages.Games.CreateModel
+@{
+    ViewData["Title"] = "لعبة جديدة";
+}
+
+<form method="post" class="adm-form" style="max-width:520px">
+    <label>الاسم</label>
+    <input asp-for="Game.Name" />
+    <span style="color:#ff8a93;font-size:12.5px" asp-validation-for="Game.Name"></span>
+
+    <label>رابط الصورة</label>
+    <input asp-for="Game.ImageUrl" />
+
+    <label>الوصف</label>
+    <textarea asp-for="Game.Description" rows="3"></textarea>
+
+    <label>رابط اللعب المخصص (سيبه فاضي عشان يستخدم نظام الـ matchmaking العادي)</label>
+    <input asp-for="Game.Href" />
+
+    <label>الترتيب في الصفحة</label>
+    <input asp-for="Game.SortOrder" type="number" />
+
+    <div class="adm-check-row">
+        <label><input type="checkbox" asp-for="Game.Visible" /> ظاهرة في صفحة الألعاب</label>
+        <label><input type="checkbox" asp-for="Game.Locked" /> مقفولة (مش قابلة للعب)</label>
+    </div>
+
+    <div style="display:flex;gap:10px;margin-top:14px">
+        <button type="submit" class="adm-btn primary">إضافة</button>
+        <a href="/Admin/Games" class="adm-btn">رجوع</a>
+    </div>
+</form>

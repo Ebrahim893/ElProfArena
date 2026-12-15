@@ -1,0 +1,79 @@
+﻿@page "/Admin/Games/Edit/{id:int}"
+@model ElProfArena.Areas.Admin.Pages.Games.EditModel
+@{
+    ViewData["Title"] = "تعديل لعبة";
+}
+
+<div class="adm-grid-2">
+    <div>
+        <h2 class="adm-h2">بيانات اللعبة</h2>
+        <form method="post" class="adm-form">
+            <input type="hidden" asp-for="Game.Id" />
+
+            <label>الاسم</label>
+            <input asp-for="Game.Name" />
+
+            <label>رابط الصورة</label>
+            <input asp-for="Game.ImageUrl" />
+            @if (!string.IsNullOrWhiteSpace(Model.Game.ImageUrl))
+            {
+                <img src="@Model.Game.ImageUrl" class="adm-preview" onerror="this.style.display='none'">
+            }
+
+            <label>الوصف</label>
+            <textarea asp-for="Game.Description" rows="3"></textarea>
+
+            <label>رابط اللعب المخصص (سيبه فاضي لو بتستخدم نظام الـ matchmaking العادي)</label>
+            <input asp-for="Game.Href" />
+
+            <label>الترتيب في الصفحة</label>
+            <input asp-for="Game.SortOrder" type="number" />
+
+            <div class="adm-check-row">
+                <label><input type="checkbox" asp-for="Game.Visible" /> ظاهرة في صفحة الألعاب</label>
+                <label><input type="checkbox" asp-for="Game.Locked" /> مقفولة (مش قابلة للعب)</label>
+            </div>
+
+            <div style="display:flex;gap:10px;margin-top:10px">
+                <button type="submit" class="adm-btn primary">حفظ التعديلات</button>
+                <a href="/Admin/Games" class="adm-btn">رجوع</a>
+            </div>
+        </form>
+    </div>
+
+    <div>
+        <h2 class="adm-h2">إحصائيات</h2>
+        <div class="stat-grid" style="grid-template-columns:1fr 1fr">
+            <div class="stat-card">
+                <div class="lbl">إجمالي الماتشات</div>
+                <div class="val">@Model.MatchCount</div>
+            </div>
+            <div class="stat-card">
+                <div class="lbl">شغالة دلوقتي</div>
+                <div class="val">@Model.LiveMatches.Count</div>
+            </div>
+        </div>
+
+        <h3 class="adm-h3">مين بيلعب دلوقتي</h3>
+        @if (Model.LiveMatches.Count == 0)
+        {
+            <p style="color:var(--muted)">مفيش حد بيلعب اللعبة دي دلوقتي.</p>
+        }
+        else
+        {
+            <table class="adm-table">
+                <thead><tr><th>اللاعب 1</th><th>اللاعب 2</th><th>بدأ الساعة</th></tr></thead>
+                <tbody>
+                    @foreach (var m in Model.LiveMatches)
+                    {
+                        <tr>
+                            <td>@m.Player1Name</td>
+                            <td>@m.Player2Name</td>
+                            <td class="num">@m.StartedLocal.ToString("HH:mm")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>

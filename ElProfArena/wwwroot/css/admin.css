@@ -281,3 +281,122 @@ button {
         padding-right: 64px
     }
 }
+.adm-thumb {
+    width: 48px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 6px;
+    background: var(--card-2);
+    border: 1px solid var(--line)
+}
+
+.adm-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 13.5px;
+    cursor: pointer
+}
+
+    .adm-btn.primary {
+        background: var(--amber);
+        color: #1a0f00
+    }
+
+    .adm-btn.danger {
+        background: rgba(193,14,43,.18);
+        color: #ff8a93;
+        border: 1px solid rgba(193,14,43,.4)
+    }
+
+    .adm-btn.small {
+        padding: 6px 12px;
+        font-size: 12.5px
+    }
+
+.badge {
+    border: 0;
+    cursor: pointer
+}
+.adm-grid-2 {
+    display: grid;
+    grid-template-columns: 1.1fr .9fr;
+    gap: 28px;
+    align-items: start
+}
+
+@media (max-width:900px) {
+    .adm-grid-2 {
+        grid-template-columns: 1fr
+    }
+}
+
+.adm-h2 {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--cream);
+    margin-bottom: 14px
+}
+
+.adm-h3 {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--rose);
+    margin: 18px 0 10px
+}
+
+.adm-form {
+    display: flex;
+    flex-direction: column;
+    gap: 6px
+}
+
+    .adm-form label {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--muted);
+        margin-top: 10px
+    }
+
+    .adm-form input[type=text], .adm-form input:not([type]), .adm-form input[type=number], .adm-form textarea {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 10px 12px;
+        color: #fff;
+        font-family: 'Cairo',sans-serif;
+        font-size: 14px;
+        resize: vertical;
+    }
+
+        .adm-form input:focus, .adm-form textarea:focus {
+            outline: 2px solid var(--amber);
+            outline-offset: 1px
+        }
+
+.adm-check-row {
+    display: flex;
+    gap: 20px;
+    margin-top: 14px
+}
+
+    .adm-check-row label {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 13.5px;
+        color: var(--cream);
+        font-weight: 600
+    }
+
+.adm-preview {
+    width: 90px;
+    height: 112px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-top: 8px;
+    border: 1px solid var(--line)
+}

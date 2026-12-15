@@ -24,6 +24,7 @@
             </div>
             <nav class="adm-nav">
                 <a href="/Admin" class="@(ViewContext.RouteData.Values["page"]?.ToString() == "/Index" ? "on" : "")">نظرة عامة</a>
+                <a href="/Admin/Games" class="@(ViewContext.RouteData.Values["page"]?.ToString()?.StartsWith("/Games") == true ? "on" : "")">الألعاب</a>
             </nav>
             <div class="adm-side-foot">
                 <a href="/" class="adm-exit">↩ رجوع للموقع</a>
