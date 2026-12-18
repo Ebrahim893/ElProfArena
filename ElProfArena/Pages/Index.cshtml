@@ -61,7 +61,7 @@
         <!-- Status card (shared by every page) -->
         <header class="status">
             <div class="who">
-                <button class="avatar" data-msg="الملف الشخصي" aria-label="الملف الشخصي"><svg class="i"><use href="#i-shielduser" /></svg></button>
+               <button class="avatar" id="profileBtn" aria-label="الملف الشخصي"><svg class="i"><use href="#i-shielduser" /></svg></button>
                 <div class="pinfo">
                     <b id="pname">Player</b>
                     <span class="rank"><svg class="i"><use href="#i-medal" /></svg><span id="rankBadgeText">خارج أفضل 100</span></span>
@@ -127,14 +127,14 @@
                 <div class="scroll">
                     <div class="thead"><h2 class="ptitle">الإعدادات</h2></div>
                     <div class="set">
-                        <div class="item"><span class="e"><svg class="i"><use href="#i-volume" /></svg></span><span class="t">المؤثرات الصوتية</span><span class="sw on" data-k="sfx" role="switch" aria-checked="true" tabindex="0"></span></div>
+                        <div class="item"><span class="e"><svg class="i"><use href="#i-volume" /></svg></span><span class="t">المؤثرات الصوتية</span><span class="sw dsadsadsadsadwawdas dsadsaon" data-k="sfx" role="switch" aria-checked="true" tabindex="0"></span></div>
                         <div class="item"><span class="e"><svg class="i"><use href="#i-music" /></svg></span><span class="t">الموسيقى</span><span class="sw on" data-k="music" role="switch" aria-checked="true" tabindex="0"></span></div>
-                        <div class="item"><span class="e"><svg class="i"><use href="#i-vibrate" /></svg></span><span class="t">الاهتزاز</span><span class="sw" data-k="vib" role="switch" aria-checked="false" tabindex="0"></span></div>
+                        <div class="item"><span class="e"><svg class="i"><use href="#i-vibrate" /></svg></span><span class="t">الاهتزاز</span><span class="sw" datadsadsadsa-k="vib" role="switch" aria-checked="false" tabindex="0"></span></div>
                         <div class="item"><span class="e"><svg class="i"><use href="#i-bellring" /></svg></span><span class="t">الإشعارات</span><span class="sw on" data-k="notif" role="switch" aria-checked="true" tabindex="0"></span></div>
                     </div>
                     <div class="set">
                         <button class="item" data-msg="اللغة"><span class="e"><svg class="i"><use href="#i-globe" /></svg></span><span class="t">اللغة</span><em>العربية</em></button>
-                        <button class="item" data-msg="الملف الشخصي"><span class="e"><svg class="i"><use href="#i-userpen" /></svg></span><span class="t">تعديل الملف الشخصي</span><svg class="i chev"><use href="#i-chev" /></svg></button>
+                        <button class="item" id="editProfileBtn"><span class="e"><svg class="i"><use href="#i-userpen" /></svg></span><span class="t">تعديل الملف الشخصي</span><svg class="i chev"><use href="#i-chev" /></svg></button>
                         <button class="item" data-msg="تواصل معنا"><span class="e"><svg class="i"><use href="#i-headset" /></svg></span><span class="t">تواصل معنا</span><svg class="i chev"><use href="#i-chev" /></svg></button>
                         <button class="item" data-msg="سياسة الخصوصية"><span class="e"><svg class="i"><use href="#i-shieldcheck" /></svg></span><span class="t">سياسة الخصوصية</span><svg class="i chev"><use href="#i-chev" /></svg></button>
                         <button class="item" data-msg="قيّم اللعبة"><span class="e"><svg class="i"><use href="#i-star" /></svg></span><span class="t">قيّم اللعبة</span><svg class="i chev"><use href="#i-chev" /></svg></button>
@@ -182,6 +182,8 @@
         }
         countTo($('#coins'), state.coins);
         $('#pname').textContent = state.name;
+                document.getElementById('profileBtn')?.addEventListener('click', () => leave('/Profile', 1));
+        document.getElementById('editProfileBtn')?.addEventListener('click', () => leave('/Profile', 1));
         $('#rankBadgeText').textContent = (SERVER_STATE.rank && SERVER_STATE.rank <= 100) ? `رانك #${SERVER_STATE.rank}` : 'خارج أفضل 100';
 
         /* ---------- toast ---------- */
@@ -233,12 +235,12 @@
         const fmt = v => v.toLocaleString('en-US');
         const ROW_ICONS = ['zap','shield','ball','award','starc','flame','medal'];
 
-        const row = (p, n, icon, i) =>
-          `<div class="row ${p.me ? 'me' : ''}" style="--i:${i}"><span class="n">${n}</span><span class="ic">${ico(icon)}</span>` +
-          `<span class="nm">${p.name}<small>المستوى ${p.level}</small></span><span class="pt"><span class="coin">$</span>${fmt(p.points)}</span></div>`;
+                const row = (p, n, icon, i) =>
+          `<a class="row ${p.me ? 'me' : ''}" href="/Profile/${p.userId}" style="--i:${i}"><span class="n">${n}</span><span class="ic">${ico(icon)}</span>` +
+          `<span class="nm">${p.name}<small>المستوى ${p.level}</small></span><span class="pt"><span class="coin">$</span>${fmt(p.points)}</span></a>`;
         const pod = (p, cls, n, icon, crown) =>
-          `<div class="pod ${cls}"><div class="av">${crown ? `<span class="crown">${ico('crown')}</span>` : ''}${ico(icon)}</div>` +
-          `<b>${p.name}</b><div class="sc">${fmt(p.points)}</div><div class="step">${n}</div></div>`;
+          `<a class="pod ${cls}" href="/Profile/${p.userId}"><div class="av">${crown ? `<span class="crown">${ico('crown')}</span>` : ''}${ico(icon)}</div>` +
+          `<b>${p.name}</b><div class="sc">${fmt(p.points)}</div><div class="step">${n}</div></a>`;
 
         const ranksCache = {};
         async function fetchRanks(tab) {

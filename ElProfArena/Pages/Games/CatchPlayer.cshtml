@@ -124,6 +124,14 @@
                     <button class="modal-btn confirm" id="resultBackBtn" style="width:100%;margin-top:14px">رجوع للألعاب</button>
                 </div>
             </div>
+            <div class="modal-overlay" id="profileModalOverlay">
+                <div class="modal-box" id="profileModalBox" style="position:relative;max-width:300px">
+                    <button class="exit" id="profileModalClose" style="position:absolute;top:-14px;left:-14px;width:36px;height:36px;border-radius:10px">
+                        <svg class="i"><use href="#i-x" /></svg>
+                    </button>
+                    <div id="profileModalContent"><p style="padding:30px 0">جاري التحميل...</p></div>
+                </div>
+            </div>
         </main>
 
         <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@@8.0.0/dist/browser/signalr.min.js"></script>
@@ -146,12 +154,47 @@
             const ico = id => `<svg class="i"><use href="#i-${id}"/></svg>`;
             const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
+
+
             const MATCH_ID = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MatchId.ToString()));
             const ME_ID = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MyUserId));
             const OPP_ID = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.OpponentUserId));
+            const ME_NAME = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.DisplayName));
+            const OPP_NAME = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.OpponentName));
 
-            $('#meName').textContent = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.DisplayName));
-            $('#oppName').textContent = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.OpponentName));
+            $('#meName').innerHTML = `<span style="cursor:pointer;text-decoration:underline dotted">${esc(ME_NAME)}</span>`;
+            $('#oppName').innerHTML = `<span style="cursor:pointer;text-decoration:underline dotted">${esc(OPP_NAME)}</span>`;
+
+                        
+
+            $('#meName').addEventListener('click', () => openProfileModal(ME_ID));
+            $('#oppName').addEventListener('click', () => openProfileModal(OPP_ID));
+
+            async function openProfileModal(userId) {
+              const content = $('#profileModalContent');
+              content.innerHTML = `<p style="padding:30px 0">جاري التحميل...</p>`;
+              $('#profileModalOverlay').classList.add('show');
+              try {
+                const res = await fetch(`/Profile?handler=Json&id=${encodeURIComponent(userId)}`);
+                const data = await res.json();
+                if (!data.success) { content.innerHTML = `<p>تعذر تحميل البروفايل.</p>`; return; }
+                content.innerHTML = `
+                  <h3>${esc(data.displayName)}</h3>
+                  <div class="profile-level">المستوى ${data.level}</div>
+                  <div class="profile-stats">
+                    <div><b>${data.matchesPlayed}</b><span>ماتش</span></div>
+                    <div><b>${data.winRate}%</b><span>الفوز</span></div>
+                    ${data.isOwnProfile ? `<div><b>${data.coins}</b><span>كوينز</span></div>` : ''}
+                  </div>`;
+              } catch (e) {
+                content.innerHTML = `<p>حصلت مشكلة في الاتصال.</p>`;
+              }
+            }
+
+            $('#profileModalClose').addEventListener('click', () => $('#profileModalOverlay').classList.remove('show'));
+            $('#profileModalOverlay').addEventListener('click', e => {
+              if (e.target.id === 'profileModalOverlay') $('#profileModalOverlay').classList.remove('show');
+            });
 
             function toast(msg) {
               const t = $('#toast'); t.textContent = msg; t.classList.add('show');

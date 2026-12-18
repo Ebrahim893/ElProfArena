@@ -1,0 +1,121 @@
+﻿@page "/Profile/{id?}"
+@model ElProfArena.Pages.ProfileModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#050202">
+    <title>البروفايل - El Prof Arena</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/profile.css" />
+</head>
+<body>
+    <main class="app" id="app">
+        <header class="top">
+            <button class="backBtn" id="backBtn" aria-label="رجوع"><svg class="i"><use href="#i-back" /></svg></button>
+            <h1>البروفايل</h1>
+            <span style="width:40px"></span>
+        </header>
+
+        <div class="scroll">
+            @if (Model.ProfileNotFound)
+            {
+                <p style="text-align:center;color:var(--muted);margin-top:40px">الحساب ده مش موجود.</p>
+            }
+            else
+            {
+                <div class="pcard">
+                    <div class="pavatar"><svg class="i"><use href="#i-shielduser" /></svg></div>
+                    <b class="pname">@Model.DisplayName</b>
+                    <span class="plevel"><svg class="i"><use href="#i-medal" /></svg>لفل @Model.Level</span>
+                    @if (Model.IsOwnProfile && !string.IsNullOrEmpty(Model.Email))
+                    {
+                        <span class="pemail">@Model.Email</span>
+                    }
+                </div>
+
+                <div class="stat-grid">
+                    @if (Model.IsOwnProfile)
+                    {
+                        <div class="stat-card"><div class="lbl">الكوينز</div><div class="val">@Model.Coins</div></div>
+                    }
+                    <div class="stat-card"><div class="lbl">عدد الماتشات</div><div class="val">@Model.MatchesPlayed</div></div>
+                    <div class="stat-card"><div class="lbl">نسبة الفوز</div><div class="val">@Model.WinRate%</div></div>
+                </div>
+
+                @if (Model.IsOwnProfile)
+                {
+                    <h2 class="sectitle">تغيير كلمة السر</h2>
+                    <form method="post" asp-page-handler="ChangePassword" class="pform">
+                        <label>كلمة السر الحالية</label>
+                        <input asp-for="PasswordInput.CurrentPassword" type="password" />
+
+                        <label>كلمة السر الجديدة</label>
+                        <input asp-for="PasswordInput.NewPassword" type="password" />
+
+                        <label>تأكيد كلمة السر الجديدة</label>
+                        <input asp-for="PasswordInput.ConfirmPassword" type="password" />
+
+                        @if (Model.PasswordError != null)
+                        {
+                            <p class="pmsg err">@Model.PasswordError</p>
+                        }
+                        @if (Model.PasswordSuccess != null)
+                        {
+                            <p class="pmsg ok">@Model.PasswordSuccess</p>
+                        }
+
+                        <button type="submit" class="pbtn">حفظ كلمة السر الجديدة</button>
+                    </form>
+                }
+            }
+        </div>
+    </main>
+
+    <svg style="display:none">
+        <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+        <symbol id="i-shielduser" viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z" stroke="currentColor" stroke-width="2" fill="none" /><circle cx="12" cy="10" r="2.3" stroke="currentColor" stroke-width="2" fill="none" /><path d="M8 16c.8-2 2-3 4-3s3.2 1 4 3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" /></symbol>
+        <symbol id="i-medal" viewBox="0 0 24 24"><circle cx="12" cy="14" r="6" stroke="currentColor" stroke-width="2" fill="none" /><path d="M9 3l1.5 6M15 3l-1.5 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" /></symbol>
+    </svg>
+
+    <script>
+        function setAppHeight(){
+          const h = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+          document.documentElement.style.setProperty('--app-vh', h + 'px');
+        }
+        setAppHeight();
+        setTimeout(setAppHeight, 50);
+        setTimeout(setAppHeight, 300);
+        setTimeout(setAppHeight, 800);
+        window.addEventListener('resize', setAppHeight);
+        window.addEventListener('orientationchange', function(){ setTimeout(setAppHeight, 150); });
+        if (window.visualViewport) { window.visualViewport.addEventListener('resize', setAppHeight); }
+
+        const app = document.getElementById('app');
+        const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, DX = 36;
+        const supportsViewTransitions = 'startViewTransition' in document;
+
+        function leave(url, dir) {
+          sessionStorage.setItem('elprof_nav', dir > 0 ? 'fwd' : 'back');
+          if (reduce || supportsViewTransitions) { location.href = url; return; }
+          app.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${dir * DX}px)` }],
+                      { duration: 260, easing: 'cubic-bezier(.4,0,.8,.4)', fill: 'forwards' }).finished.then(() => { location.href = url; });
+        }
+        (function enter() {
+          const nav = sessionStorage.getItem('elprof_nav'); sessionStorage.removeItem('elprof_nav');
+          if (reduce || !nav || supportsViewTransitions) return;
+          app.animate([{ opacity: 0, transform: `translateX(${nav === 'fwd' ? -DX : DX}px)` }, { opacity: 1, transform: 'none' }],
+                      { duration: 420, easing: 'cubic-bezier(.22,.8,.24,1)' });
+        })();
+
+        document.getElementById('backBtn').addEventListener('click', () => leave('/', -1));
+        addEventListener('pageshow', e => { if (e.persisted) app.getAnimations().forEach(a => a.cancel()); });
+    </script>
+</body>
+</html>

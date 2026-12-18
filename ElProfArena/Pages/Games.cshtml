@@ -31,7 +31,7 @@
 
         <header class="status">
             <div class="who">
-                <button class="avatar" data-msg="الملف الشخصي" aria-label="الملف الشخصي"><svg class="i"><use href="#i-shielduser" /></svg></button>
+               <button class="avatar" id="profileBtn" aria-label="الملف الشخصي"><svg class="i"><use href="#i-shielduser" /></svg></button>
                 <div class="pinfo">
                     <b id="pname">Player</b>
                     <span class="rank"><svg class="i"><use href="#i-medal" /></svg>خارج أفضل 100</span>
@@ -95,6 +95,7 @@ const GAMES = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Games.Se
           })(t0);
         })($('#coins'), state.coins);
         $('#pname').textContent = state.name;
+        document.getElementById('profileBtn')?.addEventListener('click', () => leave('/Profile', 1));
 
         /* ---------- toast ---------- */
         let timer;

@@ -1400,3 +1400,35 @@ button {
         border-color: #555;
         background: rgba(0,0,0,.1)
     }
+.profile-level {
+    font: 900 13px 'Cairo';
+    color: var(--red);
+    margin-bottom: 14px
+}
+
+.profile-stats {
+    display: flex;
+    gap: 10px;
+    justify-content: center
+}
+
+    .profile-stats > div {
+        flex: 1;
+        background: rgba(0,0,0,.06);
+        border: 2px solid #000;
+        border-radius: 10px;
+        padding: 10px 6px
+    }
+
+    .profile-stats b {
+        display: block;
+        font: 900 18px 'Cairo';
+        color: var(--ink)
+    }
+
+    .profile-stats span {
+        display: block;
+        font: 700 11px 'Cairo';
+        color: #5c4a2e;
+        margin-top: 2px
+    }

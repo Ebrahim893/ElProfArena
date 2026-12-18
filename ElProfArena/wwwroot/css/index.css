@@ -979,3 +979,7 @@ button.item:active {
         transition-duration: .01ms
     }
 }
+.row, .pod {
+    text-decoration: none;
+    color: inherit
+}
