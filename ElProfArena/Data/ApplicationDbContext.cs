@@ -18,6 +18,12 @@ namespace ElProfArena.Data
         public DbSet<ElProfArena.Models.CatchThePlayer.CatchMatchGuess> CatchMatchGuesses { get; set; } = null!;
         public DbSet<CoinTransaction> CoinTransactions { get; set; }
         public DbSet<GameDefinition> GameDefinitions { get; set; } = null!;
+        public DbSet<ElProfArena.Models.BingoGame.BingoPlayer> BingoPlayers { get; set; } = null!;
+        public DbSet<ElProfArena.Models.BingoGame.BingoPlayerClub> BingoPlayersClub { get; set; } = null!;
+        public DbSet<ElProfArena.Models.BingoGame.BingoPlayerTrophy> BingoPlayersTrophies { get; set; } = null!;
+        public DbSet<ElProfArena.Models.BingoGame.BingoMatchHeader> BingoMatchHeaders { get; set; } = null!;
+        public DbSet<ElProfArena.Models.BingoGame.BingoMatchCell> BingoMatchCells { get; set; } = null!;
+        public DbSet<ElProfArena.Models.BingoGame.BingoMatchAnswer> BingoMatchAnswers { get; set; } = null!;
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
@@ -98,6 +104,71 @@ namespace ElProfArena.Data
             builder.Entity<CoinTransaction>(b =>
             {
                 b.HasIndex(c => new { c.UserId, c.CreatedAtUtc });
+            });
+            builder.Entity<ElProfArena.Models.BingoGame.BingoPlayer>(b =>
+            {
+                b.HasIndex(p => p.TmPlayerId).IsUnique();
+            });
+
+            builder.Entity<ElProfArena.Models.BingoGame.BingoPlayerClub>(b =>
+            {
+                b.HasOne(c => c.BingoPlayer)
+                 .WithMany()
+                 .HasForeignKey(c => c.BingoPlayerId)
+                 .OnDelete(DeleteBehavior.Cascade);
+
+                b.HasIndex(c => c.ClubId);
+                b.HasIndex(c => new { c.BingoPlayerId, c.ClubId }).IsUnique();
+            });
+
+            builder.Entity<ElProfArena.Models.BingoGame.BingoPlayerTrophy>(b =>
+            {
+                b.HasOne(t => t.BingoPlayer)
+                 .WithMany()
+                 .HasForeignKey(t => t.BingoPlayerId)
+                 .OnDelete(DeleteBehavior.Cascade);
+
+                b.HasIndex(t => t.TrophyName);
+                b.HasIndex(t => new { t.BingoPlayerId, t.TrophyName }).IsUnique();
+            });
+            builder.Entity<ElProfArena.Models.BingoGame.BingoMatchHeader>(b =>
+            {
+                b.HasOne(h => h.Match)
+                 .WithMany()
+                 .HasForeignKey(h => h.MatchId)
+                 .OnDelete(DeleteBehavior.Cascade);
+
+                b.HasIndex(h => new { h.MatchId, h.Side, h.Index }).IsUnique();
+            });
+
+            builder.Entity<ElProfArena.Models.BingoGame.BingoMatchCell>(b =>
+            {
+                b.HasOne(c => c.Match)
+                 .WithMany()
+                 .HasForeignKey(c => c.MatchId)
+                 .OnDelete(DeleteBehavior.Cascade);
+
+                b.HasIndex(c => new { c.MatchId, c.ColIndex, c.RowIndex }).IsUnique();
+            });
+
+            builder.Entity<ElProfArena.Models.BingoGame.BingoMatchAnswer>(b =>
+            {
+                b.HasOne(a => a.Match)
+                 .WithMany()
+                 .HasForeignKey(a => a.MatchId)
+                 .OnDelete(DeleteBehavior.Cascade);
+
+                b.HasOne(a => a.User)
+                 .WithMany()
+                 .HasForeignKey(a => a.UserId)
+                 .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne(a => a.GuessedBingoPlayer)
+                 .WithMany()
+                 .HasForeignKey(a => a.GuessedBingoPlayerId)
+                 .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasIndex(a => new { a.MatchId, a.UserId, a.ColIndex, a.RowIndex }).IsUnique();
             });
         }
     }

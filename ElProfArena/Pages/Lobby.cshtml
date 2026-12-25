@@ -59,12 +59,13 @@
         const conn = new signalR.HubConnectionBuilder().withUrl('/hubs/matchmaking').withAutomaticReconnect().build();
 
         conn.on('Waiting', () => { document.getElementById('msg').textContent = 'بندوّر لك على خصم...'; });
-        conn.on('MatchFound', (matchId) => {
+               conn.on('MatchFound', (matchId) => {
           leftQueue = true;
-          leave('/catch-player/' + matchId, 1);
+          leave(ROUTE_PREFIX + '/' + matchId, 1);
         });
 
-                const GAME_ID = @Model.GameId;
+        const GAME_ID = @Model.GameId;
+        const ROUTE_PREFIX = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MatchRoutePrefix));
         conn.start().then(() => conn.invoke('JoinQueue', GAME_ID))
           .catch(() => { document.getElementById('msg').textContent = 'حصلت مشكلة في الاتصال'; });
 

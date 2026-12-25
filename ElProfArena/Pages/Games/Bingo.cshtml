@@ -1,0 +1,291 @@
+﻿@page "/bingo/{id:guid}"
+@model ElProfArena.Pages.Games.BingoModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#050505">
+    <title>El Prof Arena — بينجو الأساطير</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&family=IBM+Plex+Mono:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/Bingo.css" />
+</head>
+<body>
+
+    @if (Model.RoomNotFound)
+    {
+        <main class="app" id="app">
+            <div style="margin:auto;text-align:center;padding:20px">
+                <h2 class="disp" style="font-size:22px">الماتش ده مش موجود</h2>
+                <p style="color:var(--rose)">ممكن يكون خلص أو مش بتاعك.</p>
+                <a href="/Games" style="color:var(--amber)">رجوع للألعاب</a>
+            </div>
+        </main>
+    }
+    else
+    {
+        <main class="app" id="app">
+            <header class="top">
+                <div class="round"><small>نقاطي</small><b id="meScore">0</b></div>
+                <div class="timer" id="timer">
+                    <div class="dial">
+                        <svg viewBox="0 0 60 60"><circle class="bg" cx="30" cy="30" r="25" /><circle class="fg" id="fg" cx="30" cy="30" r="25" /></svg>
+                        <div class="num" id="face">45</div>
+                    </div>
+                </div>
+                <button class="exit" id="exitBtn">✕</button>
+            </header>
+
+            <section class="main">
+                <div class="ticket">
+                    <div class="ptitle"><i>★</i><span>بينجو الأساطير</span><i>★</i></div>
+                    <div class="board" id="board"><div class="cell corner" style="grid-column:1/-1;text-align:center;color:#888">بنجهز الجدول...</div></div>
+                </div>
+            </section>
+
+            <div class="dock">
+                <div class="scorebar">
+                    <div class="who"><small id="meName">أنا</small></div>
+                    <div class="who"><b id="oppScoreTop">0</b><small id="oppName">@Model.OpponentName</small></div>
+                </div>
+                <div class="row2">
+                    <div class="results" id="results"></div>
+                    <div class="sbox"><input id="q" placeholder="دوس على خانة واكتب اسم اللاعب" autocomplete="off" disabled></div>
+                </div>
+            </div>
+            <p class="note">دوس على أي خانة فاضية وابدأ تكتب اسم اللاعب — عندك 45 ثانية تملا قد ما تقدر.</p>
+
+            <div class="overlay" id="resultOverlay">
+                <div class="box">
+                    <h2 id="resultTitle">انتهت الجولة</h2>
+                    <p id="resultBody" style="margin:10px 0"></p>
+                    <button class="act" id="revealBtn">شوف جدول الخصم</button>
+                </div>
+            </div>
+            <div class="toast" id="toast"></div>
+
+            <div class="modal-overlay" id="profileModalOverlay">
+                <div class="modal-box">
+                    <button class="exit modal-close" id="profileModalClose">✕</button>
+                    <div id="profileModalContent"><p style="padding:20px 0">جاري التحميل...</p></div>
+                </div>
+            </div>
+        </main>
+    }
+
+    <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@@8.0.0/dist/browser/signalr.min.js"></script>
+    <script>
+        const $ = s => document.querySelector(s);
+        const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+        const MATCH_ID = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MatchId.ToString()));
+        const ME_ID = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MyUserId));
+        const OPP_ID = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.OpponentUserId));
+                const ME_NAME = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.DisplayName));
+        const OPP_NAME = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.OpponentName));
+        $('#meName').textContent = ME_NAME;
+
+        async function openProfileModal(userId) {
+          const content = $('#profileModalContent');
+          content.innerHTML = `<p style="padding:20px 0">جاري التحميل...</p>`;
+          $('#profileModalOverlay').classList.add('show');
+          try {
+            const res = await fetch(`/Profile?handler=Json&id=${encodeURIComponent(userId)}`);
+            const data = await res.json();
+            if (!data.success) { content.innerHTML = `<p>تعذر تحميل البروفايل.</p>`; return; }
+            content.innerHTML = `
+              <h3>${esc(data.displayName)}</h3>
+              <div class="profile-level">المستوى ${data.level}</div>
+              <div class="profile-stats">
+                <div><b>${data.matchesPlayed}</b><span>ماتش</span></div>
+                <div><b>${data.winRate}%</b><span>الفوز</span></div>
+                ${data.isOwnProfile ? `<div><b>${data.coins}</b><span>كوينز</span></div>` : ''}
+              </div>`;
+          } catch (e) {
+            content.innerHTML = `<p>حصلت مشكلة في الاتصال.</p>`;
+          }
+        }
+        $('#meName').addEventListener('click', () => openProfileModal(ME_ID));
+        $('#oppName').addEventListener('click', () => openProfileModal(OPP_ID));
+        $('#profileModalClose').addEventListener('click', () => $('#profileModalOverlay').classList.remove('show'));
+        $('#profileModalOverlay').addEventListener('click', e => { if (e.target.id === 'profileModalOverlay') $('#profileModalOverlay').classList.remove('show'); });
+        let MATCH_SECONDS = 45;
+        let activeCol = null, activeRow = null;
+        const filled = {};
+
+        function cellKey(c, r) { return c + '-' + r; }
+
+                function headerHtml(h) {
+          let img;
+          if (h.logoUrl) {
+            img = `<img src="${esc(h.logoUrl)}" alt="" onerror="this.parentElement.innerHTML='<span>${esc((h.displayName||'').slice(0,3))}</span>'">`;
+          } else if (h.criterionType === 'Trophy') {
+            img = `<svg viewBox="0 0 24 24" style="width:60%;height:60%;fill:#fff"><path d="M18 3h3v3a4 4 0 0 1-4 4h-.26A6.02 6.02 0 0 1 13 13.9V17h3v2H8v-2h3v-3.1a6.02 6.02 0 0 1-3.74-3.9H7a4 4 0 0 1-4-4V3h3V2h12v1zM8 8V5H5v1a2 2 0 0 0 2 2h1zm8 0h1a2 2 0 0 0 2-2V5h-3v3z"/></svg>`;
+          } else {
+            img = `<span>${esc((h.displayName||'').slice(0,3))}</span>`;
+          }
+          return `<div class="cell hd"><div class="badge">${img}</div><span>${esc(h.displayName)}</span></div>`;
+        }
+        function buildBoard(data) {
+          let html = '<div class="cell corner"></div>';
+          data.columns.forEach(h => html += headerHtml(h));
+          data.rows.forEach((rh, r) => {
+            html += headerHtml(rh);
+            for (let c = 0; c < 4; c++) {
+              html += `<div class="cell ans" data-col="${c}" data-row="${r}"></div>`;
+            }
+          });
+          $('#board').innerHTML = html;
+          document.querySelectorAll('.ans').forEach(el => {
+            el.addEventListener('click', () => selectCell(+el.dataset.col, +el.dataset.row));
+          });
+          $('#q').disabled = false;
+        }
+
+        function selectCell(c, r) {
+          if (filled[cellKey(c, r)]) return;
+          document.querySelectorAll('.ans.active').forEach(x => x.classList.remove('active'));
+          const el = document.querySelector(`.ans[data-col="${c}"][data-row="${r}"]`);
+          if (!el) return;
+          el.classList.add('active');
+          activeCol = c; activeRow = r;
+          const q = $('#q'); q.value = ''; q.focus();
+        }
+
+                function toast(msg) {
+          const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+          clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 1700);
+        }
+
+        const CIRC = 2 * Math.PI * 25;
+        $('#fg').style.strokeDasharray = CIRC;
+        let tmr = null, startMs = 0, timeUpReported = false;
+        function startTimer(startedAtUtcIso, seconds) {
+          clearInterval(tmr);
+          MATCH_SECONDS = seconds;
+          startMs = new Date(startedAtUtcIso).getTime();
+          timeUpReported = false;
+          const tick = () => {
+            const elapsed = (Date.now() - startMs) / 1000, left = Math.max(0, MATCH_SECONDS - elapsed);
+            $('#fg').style.strokeDashoffset = CIRC * (1 - left / MATCH_SECONDS);
+            $('#face').textContent = Math.ceil(left);
+            $('#timer').classList.toggle('low', left <= 10 && left > 0);
+            if (left <= 0) {
+              clearInterval(tmr);
+              $('#q').disabled = true;
+              document.querySelectorAll('.ans').forEach(x => x.classList.remove('active'));
+              if (!timeUpReported) { timeUpReported = true; conn.invoke('ReportTimeUp', MATCH_ID).catch(()=>{}); }
+            }
+          };
+          tick(); tmr = setInterval(tick, 200);
+        }
+
+        const q = $('#q'), resultsBox = $('#results');
+        let seq = 0;
+        async function runSearch() {
+          const text = q.value; const my = ++seq;
+          if (activeCol === null || text.trim().length < 2) { resultsBox.classList.remove('open'); return; }
+          const res = await fetch(`/bingo/${MATCH_ID}?handler=Search&q=${encodeURIComponent(text)}`);
+          const list = await res.json();
+          if (my !== seq) return;
+          resultsBox.innerHTML = list.length
+            ? list.map(p => `<button class="res" data-id="${p.id}"><span>${esc(p.name)}</span></button>`).join('')
+            : `<div class="none">مفيش لاعب بالاسم ده</div>`;
+          resultsBox.classList.add('open');
+        }
+        q.addEventListener('input', runSearch);
+        resultsBox.addEventListener('click', e => {
+          const b = e.target.closest('.res');
+          if (b) submitAnswer(+b.dataset.id);
+        });
+        document.addEventListener('click', e => { if (!e.target.closest('.row2')) resultsBox.classList.remove('open'); });
+
+        async function submitAnswer(playerId) {
+          if (activeCol === null) return;
+          resultsBox.classList.remove('open'); q.value = '';
+          await conn.invoke('SubmitAnswer', MATCH_ID, activeCol, activeRow, playerId).catch(()=>{});
+        }
+
+        const conn = new signalR.HubConnectionBuilder().withUrl('/hubs/bingo').withAutomaticReconnect().build();
+
+        conn.on('GridState', data => {
+          buildBoard(data);
+          startTimer(data.startedAtUtc, data.matchSeconds);
+        });
+
+             conn.on('AnswerResult', data => {
+          if (data.userId === ME_ID) {
+            if (data.isCorrect) {
+              const el = document.querySelector(`.ans[data-col="${data.colIndex}"][data-row="${data.rowIndex}"]`);
+              el.classList.remove('active'); el.classList.add('filled');
+              el.textContent = data.playerName || '✓';
+              filled[cellKey(data.colIndex, data.rowIndex)] = true;
+              activeCol = null; activeRow = null;
+
+              const scoreEl = $('#meScore'), roundEl = scoreEl.closest('.round');
+              scoreEl.textContent = data.score;
+              roundEl.classList.remove('bump'); void roundEl.offsetWidth; roundEl.classList.add('bump');
+              const f = document.createElement('span'); f.className = 'plus1'; f.textContent = '+1'; roundEl.appendChild(f);
+              setTimeout(() => f.remove(), 950);
+              if (navigator.vibrate) navigator.vibrate(40);
+            } else {
+              toast('غلط، جرب اسم تاني');
+              const row2 = $('.row2');
+              row2.classList.remove('shake'); void row2.offsetWidth; row2.classList.add('shake');
+              if (navigator.vibrate) navigator.vibrate(120);
+            }
+          } else {
+            $('#oppScoreTop').textContent = data.score;
+          }
+        });
+
+        conn.on('MatchResult', data => {
+          clearInterval(tmr);
+          $('#q').disabled = true;
+          const iWon = data.winnerUserId === ME_ID;
+          const myScore = ME_ID === data.player1Id ? data.player1Score : data.player2Score;
+          const oppScore = ME_ID === data.player1Id ? data.player2Score : data.player1Score;
+          $('#resultTitle').textContent = data.winnerUserId ? (iWon ? 'فزت! 🏆' : 'خسرت') : 'تعادل';
+          $('#resultBody').textContent = `نقاطك: ${myScore} — نقاط الخصم: ${oppScore}` + (data.coinsAwarded && iWon ? ` (+${data.coinsAwarded} كوينز)` : '');
+          $('#resultOverlay').classList.add('show');
+        });
+
+                $('#revealBtn').addEventListener('click', async () => {
+          let data;
+          try {
+            data = await conn.invoke('RevealOpponentGrid', MATCH_ID);
+          } catch (e) {
+            toast('حصلت مشكلة، جرب تاني بعد شوية');
+            return;
+          }
+          if (!data || data.error) { toast('الماتش لسه مخلصش عند السيرفر، جرب كمان ثانية'); return; }
+          $('#resultOverlay').classList.remove('show');
+          (data.answers || []).forEach(a => {
+            const el = document.querySelector(`.ans[data-col="${a.colIndex}"][data-row="${a.rowIndex}"]`);
+            if (el && !el.classList.contains('filled')) {
+              el.classList.add('filled');
+              el.style.background = 'rgba(196,0,0,.18)';
+              el.textContent = a.playerName;
+            }
+          });
+        });
+
+        conn.on('ErrorMsg', msg => toast(msg));
+                conn.on('OpponentLeft', (userId) => {
+          if (userId !== ME_ID) {
+            toast('الخصم خرج من الماتش، أنت الفايز!');
+          }
+        });
+        conn.start().then(() => conn.invoke('JoinMatch', MATCH_ID)).catch(err => console.error(err));
+                $('#exitBtn').addEventListener('click', async () => {
+          try { await conn.invoke('LeaveMatch', MATCH_ID); } catch (e) {}
+          location.href = '/Games';
+        });
+    </script>
+</body>
+</html>

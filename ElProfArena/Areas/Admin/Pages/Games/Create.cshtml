@@ -18,6 +18,9 @@
     <label>رابط اللعب المخصص (سيبه فاضي عشان يستخدم نظام الـ matchmaking العادي)</label>
     <input asp-for="Game.Href" />
 
+    <label>بادئة رابط الماتش (مثلاً: /bingo أو /catch-player)</label>
+    <input asp-for="Game.MatchRoutePrefix" />
+
     <label>الترتيب في الصفحة</label>
     <input asp-for="Game.SortOrder" type="number" />
 

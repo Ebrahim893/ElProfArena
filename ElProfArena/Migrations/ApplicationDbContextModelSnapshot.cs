@@ -103,6 +103,201 @@ namespace ElProfArena.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("ElProfArena.Models.BingoGame.BingoMatchAnswer", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ColIndex")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("GuessedBingoPlayerId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsCorrect")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("MatchId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("RowIndex")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GuessedBingoPlayerId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("MatchId", "UserId", "ColIndex", "RowIndex")
+                        .IsUnique();
+
+                    b.ToTable("BingoMatchAnswers");
+                });
+
+            modelBuilder.Entity("ElProfArena.Models.BingoGame.BingoMatchCell", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ColIndex")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("MatchId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("RowIndex")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ValidPlayerIdsCsv")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MatchId", "ColIndex", "RowIndex")
+                        .IsUnique();
+
+                    b.ToTable("BingoMatchCells");
+                });
+
+            modelBuilder.Entity("ElProfArena.Models.BingoGame.BingoMatchHeader", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CriterionType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Index")
+                        .HasColumnType("int");
+
+                    b.Property<string>("LogoUrl")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("MatchId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Side")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MatchId", "Side", "Index")
+                        .IsUnique();
+
+                    b.ToTable("BingoMatchHeaders");
+                });
+
+            modelBuilder.Entity("ElProfArena.Models.BingoGame.BingoPlayer", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TmPlayerId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TmPlayerId")
+                        .IsUnique();
+
+                    b.ToTable("BingoPlayers");
+                });
+
+            modelBuilder.Entity("ElProfArena.Models.BingoGame.BingoPlayerClub", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BingoPlayerId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ClubId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ClubLogo")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ClubName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClubId");
+
+                    b.HasIndex("BingoPlayerId", "ClubId")
+                        .IsUnique();
+
+                    b.ToTable("BingoPlayersClub");
+                });
+
+            modelBuilder.Entity("ElProfArena.Models.BingoGame.BingoPlayerTrophy", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BingoPlayerId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TitlesCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TrophyName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TrophyName");
+
+                    b.HasIndex("BingoPlayerId", "TrophyName")
+                        .IsUnique();
+
+                    b.ToTable("BingoPlayersTrophies");
+                });
+
             modelBuilder.Entity("ElProfArena.Models.CatchThePlayer.CatchMatchGuess", b =>
                 {
                     b.Property<int>("Id")
@@ -300,6 +495,10 @@ namespace ElProfArena.Migrations
                     b.Property<bool>("Locked")
                         .HasColumnType("bit");
 
+                    b.Property<string>("MatchRoutePrefix")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -492,6 +691,76 @@ namespace ElProfArena.Migrations
                     b.HasKey("UserId", "LoginProvider", "Name");
 
                     b.ToTable("AspNetUserTokens", (string)null);
+                });
+
+            modelBuilder.Entity("ElProfArena.Models.BingoGame.BingoMatchAnswer", b =>
+                {
+                    b.HasOne("ElProfArena.Models.BingoGame.BingoPlayer", "GuessedBingoPlayer")
+                        .WithMany()
+                        .HasForeignKey("GuessedBingoPlayerId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ElProfArena.Models.Match", "Match")
+                        .WithMany()
+                        .HasForeignKey("MatchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ElProfArena.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("GuessedBingoPlayer");
+
+                    b.Navigation("Match");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("ElProfArena.Models.BingoGame.BingoMatchCell", b =>
+                {
+                    b.HasOne("ElProfArena.Models.Match", "Match")
+                        .WithMany()
+                        .HasForeignKey("MatchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Match");
+                });
+
+            modelBuilder.Entity("ElProfArena.Models.BingoGame.BingoMatchHeader", b =>
+                {
+                    b.HasOne("ElProfArena.Models.Match", "Match")
+                        .WithMany()
+                        .HasForeignKey("MatchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Match");
+                });
+
+            modelBuilder.Entity("ElProfArena.Models.BingoGame.BingoPlayerClub", b =>
+                {
+                    b.HasOne("ElProfArena.Models.BingoGame.BingoPlayer", "BingoPlayer")
+                        .WithMany()
+                        .HasForeignKey("BingoPlayerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("BingoPlayer");
+                });
+
+            modelBuilder.Entity("ElProfArena.Models.BingoGame.BingoPlayerTrophy", b =>
+                {
+                    b.HasOne("ElProfArena.Models.BingoGame.BingoPlayer", "BingoPlayer")
+                        .WithMany()
+                        .HasForeignKey("BingoPlayerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("BingoPlayer");
                 });
 
             modelBuilder.Entity("ElProfArena.Models.CatchThePlayer.CatchMatchGuess", b =>

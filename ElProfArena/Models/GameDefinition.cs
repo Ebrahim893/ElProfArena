@@ -10,5 +10,6 @@
         public bool Visible { get; set; } = true;
         public bool Locked { get; set; } = true;
         public int SortOrder { get; set; } = 0;
+        public string MatchRoutePrefix { get; set; } = "/catch-player";
     }
 }

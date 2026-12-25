@@ -1,0 +1,28 @@
+﻿@page
+@model ElProfArena.Areas.Admin.Pages.Import.BingoPlayerModel
+@{
+    ViewData["Title"] = "استيراد بيانات بينجو الأساطير";
+}
+
+<h3>استيراد بيانات بينجو الأساطير</h3>
+
+<form method="post" enctype="multipart/form-data">
+    <div class="mb-3">
+        <label>ملف اللاعبين (player-full.csv)</label>
+        <input type="file" name="playersFile" class="form-control" required />
+    </div>
+    <div class="mb-3">
+        <label>ملف الانتقالات (transfers_full.csv)</label>
+        <input type="file" name="transfersFile" class="form-control" required />
+    </div>
+    <div class="mb-3">
+        <label>ملف البطولات (trophy_winners.csv)</label>
+        <input type="file" name="trophiesFile" class="form-control" required />
+    </div>
+    <button type="submit" class="btn btn-primary">استيراد</button>
+</form>
+
+@if (Model.ResultMessage != null)
+{
+    <div class="alert alert-info mt-3">@Model.ResultMessage</div>
+}

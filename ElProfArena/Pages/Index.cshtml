@@ -127,17 +127,17 @@
                 <div class="scroll">
                     <div class="thead"><h2 class="ptitle">الإعدادات</h2></div>
                     <div class="set">
-                        <div class="item"><span class="e"><svg class="i"><use href="#i-volume" /></svg></span><span class="t">المؤثرات الصوتية</span><span class="sw dsadsadsadsadwawdas dsadsaon" data-k="sfx" role="switch" aria-checked="true" tabindex="0"></span></div>
+                        <div class="item"><span class="e"><svg class="i"><use href="#i-volume" /></svg></span><span class="t">المؤثرات الصوتية</span><span class="sw on" data-k="sfx" role="switch" aria-checked="true" tabindex="0"></span></div>
                         <div class="item"><span class="e"><svg class="i"><use href="#i-music" /></svg></span><span class="t">الموسيقى</span><span class="sw on" data-k="music" role="switch" aria-checked="true" tabindex="0"></span></div>
-                        <div class="item"><span class="e"><svg class="i"><use href="#i-vibrate" /></svg></span><span class="t">الاهتزاز</span><span class="sw" datadsadsadsa-k="vib" role="switch" aria-checked="false" tabindex="0"></span></div>
+                        <div class="item"><span class="e"><svg class="i"><use href="#i-vibrate" /></svg></span><span class="t">الاهتزاز</span><span class="sw" data-k="vib" role="switch" aria-checked="false" tabindex="0"></span></div>
                         <div class="item"><span class="e"><svg class="i"><use href="#i-bellring" /></svg></span><span class="t">الإشعارات</span><span class="sw on" data-k="notif" role="switch" aria-checked="true" tabindex="0"></span></div>
                     </div>
                     <div class="set">
-                        <button class="item" data-msg="اللغة"><span class="e"><svg class="i"><use href="#i-globe" /></svg></span><span class="t">اللغة</span><em>العربية</em></button>
+                        <button class="item" id="langBtn"><span class="e"><svg class="i"><use href="#i-globe" /></svg></span><span class="t">اللغة</span><em>العربية</em></button>
                         <button class="item" id="editProfileBtn"><span class="e"><svg class="i"><use href="#i-userpen" /></svg></span><span class="t">تعديل الملف الشخصي</span><svg class="i chev"><use href="#i-chev" /></svg></button>
-                        <button class="item" data-msg="تواصل معنا"><span class="e"><svg class="i"><use href="#i-headset" /></svg></span><span class="t">تواصل معنا</span><svg class="i chev"><use href="#i-chev" /></svg></button>
-                        <button class="item" data-msg="سياسة الخصوصية"><span class="e"><svg class="i"><use href="#i-shieldcheck" /></svg></span><span class="t">سياسة الخصوصية</span><svg class="i chev"><use href="#i-chev" /></svg></button>
-                        <button class="item" data-msg="قيّم اللعبة"><span class="e"><svg class="i"><use href="#i-star" /></svg></span><span class="t">قيّم اللعبة</span><svg class="i chev"><use href="#i-chev" /></svg></button>
+                        <button class="item" id="contactBtn"><span class="e"><svg class="i"><use href="#i-headset" /></svg></span><span class="t">تواصل معنا</span><svg class="i chev"><use href="#i-chev" /></svg></button>
+                        <button class="item" id="privacyBtn"><span class="e"><svg class="i"><use href="#i-shieldcheck" /></svg></span><span class="t">سياسة الخصوصية</span><svg class="i chev"><use href="#i-chev" /></svg></button>
+                        <button class="item" id="rateBtn"><span class="e"><svg class="i"><use href="#i-star" /></svg></span><span class="t">قيّم اللعبة</span><svg class="i chev"><use href="#i-chev" /></svg></button>
                     </div>
                     <button class="logout" id="logoutBtn">تسجيل الخروج<svg class="i"><use href="#i-logout" /></svg></button>
                     <p class="ver">El Prof Arena v1.0.0</p>
@@ -156,6 +156,7 @@
 
         <div class="toast" id="toast" role="status"></div>
     </main>
+    <script src="~/js/settings.js" asp-append-version="true"></script>
     <script>
         const supportsViewTransitions = 'startViewTransition' in document;
         function setAppHeight(){
@@ -289,12 +290,7 @@
         });
         renderRanks();
 
-        /* ---------- switches ---------- */
-        $$('.sw').forEach(sw => {
-          const t = () => { sw.classList.toggle('on'); sw.setAttribute('aria-checked', sw.classList.contains('on')); };
-          sw.addEventListener('click', t);
-          sw.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); t(); } });
-        });
+        /* ---------- switches: handled by /js/settings.js ---------- */
 
         /* ---------- page navigation + slide animation ---------- */
         const ORDER = ['ranks', 'home', 'settings'];

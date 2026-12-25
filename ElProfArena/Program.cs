@@ -1,8 +1,10 @@
 ﻿using ElProfArena.Data;
+using ElProfArena.Hubs;
 using ElProfArena.Models;
+using ElProfArena.Services;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -52,7 +54,7 @@ builder.Services.AddAntiforgery(options =>
 builder.Services.AddScoped<ElProfArena.Services.IAppEmailSender, ElProfArena.Services.GmailEmailSender>();
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<ElProfArena.Services.MatchmakingQueueService>();
-
+builder.Services.AddScoped<BingoGridService>();
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy("AdminOnly", policy => policy.RequireRole("Admin"));
@@ -65,7 +67,11 @@ builder.Services.AddRazorPages(options =>
 });
 
 var app = builder.Build();
-
+using (var warmupScope = app.Services.CreateScope())
+{
+    var warmup = warmupScope.ServiceProvider.GetRequiredService<ElProfArena.Services.BingoGridService>();
+    _ = warmup.WarmupAsync();
+}
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error");
@@ -82,5 +88,6 @@ app.UseAuthorization();
 app.MapRazorPages();
 app.MapHub<ElProfArena.Hubs.MatchmakingHub>("/hubs/matchmaking");
 app.MapHub<ElProfArena.Hubs.CatchPlayerHub>("/hubs/catchplayer");
+app.MapHub<ElProfArena.Hubs.BingoHub>("/hubs/bingo");
 
 app.Run();
